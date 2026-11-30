@@ -65,6 +65,7 @@ export type NotionNotePayload = {
   id: string
   title: string
   lastEditedTime: string
+  dateMade?: string | null
   icon: NoteIcon
   topic: NotionOption[]
   status: NotionOption | null
@@ -335,6 +336,7 @@ const normalizePageToDishRowForDetail = (page: PageObjectResponse) => {
     Object.values(properties).find(isTitleProperty)) as TitleProperty | undefined
   const ratingProperty = properties['Rating']
   const mealTypeProperty = properties['Meal Type']
+  const dateMadeProperty = properties['Date Made']
 
   const rating =
     ratingProperty?.type === 'select' && ratingProperty.select
@@ -372,6 +374,7 @@ const normalizePageToDishRowForDetail = (page: PageObjectResponse) => {
     icon: mapPageIcon(page.icon),
     rating,
     mealType,
+    dateMade: dateMadeProperty?.type === 'date' ? (dateMadeProperty.date?.start ?? null) : null,
   }
 }
 
@@ -424,6 +427,7 @@ export const getNotionCookingNoteByPageId = async (pageId: string): Promise<Noti
     id: pageResponse.id,
     title: row.title,
     lastEditedTime: pageResponse.last_edited_time || new Date().toISOString(),
+    dateMade: row.dateMade,
     icon: row.icon,
     topic: row.mealType,
     status: row.rating,
