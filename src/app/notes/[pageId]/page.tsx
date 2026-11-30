@@ -26,7 +26,7 @@ export default async function NoteDetailPage({ params }: PageProps) {
   return (
     <SectionContainer>
       <div className="mx-auto w-full sm:max-w-[768px]">
-        <div className="flex flex-col gap-2 pb-4 pt-6 md:gap-5">
+        <div className="pb-8 pt-6">
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -42,13 +42,13 @@ export default async function NoteDetailPage({ params }: PageProps) {
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>{pageId}</BreadcrumbPage>
+                <BreadcrumbPage>Note</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
         </div>
         <div className="py-1">
-          <NoteContent pageId={pageId} />
+          <NoteContent pageId={pageId} kind="note" />
         </div>
       </div>
     </SectionContainer>

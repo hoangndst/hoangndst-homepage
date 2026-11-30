@@ -8,6 +8,20 @@ interface Project {
 
 const projectsData: Project[] = [
   {
+    title: 'Buddy Sandboxes',
+    description:
+      'Kubernetes-native isolated execution environments for AI coding agents, with workload isolation, network policies, and brokered credentials.',
+    imgSrc: '/static/images/buddy-sandboxes-dark.png',
+    href: 'https://github.com/hoangndst/buddy-sandboxes',
+  },
+  {
+    title: 'Buddy Agent',
+    description:
+      'A Go agent harness with a local daemon and terminal UI for running coding tasks, managing sessions, and connecting tools.',
+    imgSrc: '/static/images/buddy-agent-dark.png',
+    href: 'https://github.com/hoangndst/buddy-agent',
+  },
+  {
     title: 'ezmsg / Dash Messaging',
     description:
       'A protocol-driven messaging system for designing, running, simulating, and monitoring research conversations.',
@@ -144,7 +158,7 @@ const projectsData: Project[] = [
     href: 'https://github.com/hoangndst/stuffops',
   },
   {
-    title: '@buddy',
+    title: 'Buddy Discord Bot',
     description:
       'A Discord bot with AI features for game help, reminders, notifications, and tasks.',
     imgSrc: '/static/images/buddy_bot.png',

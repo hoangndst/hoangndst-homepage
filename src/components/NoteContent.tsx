@@ -2,8 +2,11 @@
 
 import { type ReactElement, useEffect, useState } from 'react'
 import Link from '@/components/Link'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import Youtube from '@/components/Youtube'
-import type { NoteBlock, NotionNotePayload, NoteTextSpan, NotionOption } from '@/lib/notion'
+import type { NoteBlock, NotionNotePayload, NoteTextSpan } from '@/lib/notion'
 
 type ApiResponse = {
   note?: NotionNotePayload
@@ -52,28 +55,16 @@ const RichText = ({ spans }: { spans: NoteTextSpan[] }) => {
   )
 }
 
-const badgeClass = (color: string) => {
-  switch (color) {
-    case 'blue':
-    case 'green':
-    case 'yellow':
-    case 'orange':
-    case 'red':
-    case 'purple':
-      return 'bg-muted text-foreground'
-    default:
-      return 'bg-muted text-foreground'
-  }
+const formatDate = (value: string) => {
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date)
 }
-
-const OptionBadge = ({ option }: { option: NotionOption | null }) =>
-  option ? (
-    <span
-      className={`inline-flex px-2 py-0.5 text-xs font-medium ${badgeClass(option.color)}`}
-    >
-      {option.name}
-    </span>
-  ) : null
 
 const isYoutubeUrl = (rawUrl: string) => {
   try {
@@ -131,25 +122,25 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
   switch (block.type) {
     case 'heading_1':
       return (
-        <h1 className="text-foreground font-heading mt-7 text-2xl font-bold tracking-tight">
-          <RichText spans={block.richText} />
-        </h1>
-      )
-    case 'heading_2':
-      return (
-        <h2 className="text-foreground font-heading mt-6 text-xl font-bold tracking-tight">
+        <h2 className="text-foreground font-heading mt-10 text-balance text-2xl font-semibold tracking-tight">
           <RichText spans={block.richText} />
         </h2>
       )
-    case 'heading_3':
+    case 'heading_2':
       return (
-        <h3 className="text-foreground font-heading mt-5 text-lg font-semibold">
+        <h3 className="text-foreground font-heading mt-8 text-balance text-xl font-semibold tracking-tight">
           <RichText spans={block.richText} />
         </h3>
       )
+    case 'heading_3':
+      return (
+        <h4 className="text-foreground font-heading mt-6 text-balance text-lg font-semibold">
+          <RichText spans={block.richText} />
+        </h4>
+      )
     case 'quote':
       return (
-        <blockquote className="text-muted-foreground border-border my-4 border-l-4 pl-4">
+        <blockquote className="text-foreground border-border my-6 border-l-2 pl-5 text-lg leading-8">
           <RichText spans={block.richText} />
         </blockquote>
       )
@@ -177,8 +168,8 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
       )
     case 'callout':
       return (
-        <div className="text-muted-foreground bg-muted border-border flex items-start gap-2 border px-3 py-2">
-          <span>{block.icon?.value || '💡'}</span>
+        <div className="text-foreground bg-muted/50 border-border my-6 flex items-start gap-3 border-l-2 px-4 py-3">
+          <span aria-hidden="true">{block.icon?.value || '💡'}</span>
           <div>
             <RichText spans={block.richText} />
           </div>
@@ -208,8 +199,9 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
             // eslint-disable-next-line @next/next/no-img-element
             <img
               src={block.imageUrl}
-              alt={block.imageCaption?.map((item) => item.text).join('') || 'Notion image'}
-              className="w-full"
+              alt={block.imageCaption?.map((item) => item.text).join('') || 'Image in note'}
+              loading="lazy"
+              className="w-full outline outline-black/10 dark:outline-white/10"
             />
           ) : null}
           {block.imageCaption && block.imageCaption.length > 0 ? (
@@ -235,7 +227,7 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
           href={block.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-foreground bg-muted block break-all p-3 text-sm [overflow-wrap:anywhere] hover:underline"
+          className="text-foreground break-all [overflow-wrap:anywhere] hover:underline"
         >
           {block.url}
         </a>
@@ -308,7 +300,7 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
           href={block.url}
           target="_blank"
           rel="noopener noreferrer"
-          className="text-foreground bg-muted inline-flex max-w-full break-all px-3 py-2 text-sm [overflow-wrap:anywhere] hover:underline"
+          className="text-foreground inline-flex max-w-full break-all text-sm [overflow-wrap:anywhere] hover:underline"
         >
           {block.fileName || 'Download file'}
         </a>
@@ -363,7 +355,7 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
         }
       }
       return (
-        <p className="text-muted-foreground leading-7">
+        <p className="text-foreground leading-7">
           <RichText spans={block.richText} />
         </p>
       )
@@ -413,9 +405,14 @@ type NoteContentProps = {
   pageId: string
   /** e.g. `/api/notes` or `/api/cooking` */
   apiBasePath?: string
+  kind: 'note' | 'dish'
 }
 
-export default function NoteContent({ pageId, apiBasePath = '/api/notes' }: NoteContentProps) {
+export default function NoteContent({
+  pageId,
+  apiBasePath = '/api/notes',
+  kind,
+}: NoteContentProps) {
   const [note, setNote] = useState<NotionNotePayload | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
@@ -442,45 +439,97 @@ export default function NoteContent({ pageId, apiBasePath = '/api/notes' }: Note
 
   if (isLoading)
     return (
-      <div className="bg-card p-5">
-        <div className="flex animate-pulse flex-col gap-3">
-<div className="bg-muted h-7 w-1/2" />
-        <div className="bg-muted h-4 w-full" />
-        <div className="bg-muted h-4 w-11/12" />
+      <div role="status" aria-label="Loading page" className="flex flex-col gap-4 py-6">
+        <span className="sr-only">Loading page…</span>
+        <div aria-hidden="true" className="flex flex-col gap-3">
+          <Skeleton className="h-8 w-2/3" />
+          <Skeleton className="h-4 w-1/3" />
+          <Skeleton className="mt-6 h-4 w-full" />
+          <Skeleton className="h-4 w-11/12" />
         </div>
       </div>
     )
   if (error)
-    return <div className="bg-destructive/10 text-destructive p-5 text-sm">{error}</div>
+    return (
+      <Card role="alert">
+        <CardHeader>
+          <CardTitle>
+            <h2>Unable to load page</h2>
+          </CardTitle>
+          <CardDescription>{error}</CardDescription>
+        </CardHeader>
+      </Card>
+    )
   if (!note)
     return (
-      <div className="text-muted-foreground bg-muted p-5 text-sm">No note found.</div>
+      <Card>
+        <CardHeader>
+          <CardTitle>
+            <h2>No page found</h2>
+          </CardTitle>
+          <CardDescription>This Notion page is unavailable.</CardDescription>
+        </CardHeader>
+      </Card>
     )
 
   return (
-    <article className="bg-card p-5 sm:p-6">
-      <header className="mb-5 pb-4">
-        <h1 className="text-foreground font-heading inline-flex items-center gap-2 text-2xl font-bold tracking-tight sm:text-3xl">
-          <span>{note.icon.type === 'emoji' && note.icon.value ? note.icon.value : '📝'}</span>
-          <span>{note.title}</span>
-        </h1>
-        <p className="text-muted-foreground mt-1 text-xs">
-          Last updated: {new Date(note.lastEditedTime).toLocaleString()}
-        </p>
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {note.topic.map((t) => (
-            <span
-              key={`${t.name}-${t.color}`}
-              className={`inline-flex px-2 py-0.5 text-xs font-medium ${badgeClass(t.color)}`}
-            >
-              {t.name}
-            </span>
-          ))}
-          <OptionBadge option={note.status} />
-          <OptionBadge option={note.priority} />
-        </div>
-      </header>
-      <div className="flex flex-col gap-4">{renderBlocks(note.blocks)}</div>
+    <article>
+      <Card className="py-0">
+        <CardHeader className="border-border/70 gap-4 border-b p-5 sm:p-6">
+          <CardTitle>
+            <h1 className="font-heading text-balance text-2xl font-bold leading-tight tracking-tight sm:text-3xl">
+              {note.icon.type === 'emoji' && note.icon.value ? (
+                <span aria-hidden="true" className="mr-2">
+                  {note.icon.value}
+                </span>
+              ) : null}
+              {note.title}
+            </h1>
+          </CardTitle>
+          <CardDescription>
+            <div className="flex flex-wrap items-center gap-2">
+              {kind === 'dish' ? (
+                <>
+                  {note.dateMade ? (
+                    <span>
+                      Made <time dateTime={note.dateMade}>{formatDate(note.dateMade)}</time>
+                    </span>
+                  ) : null}
+                  {note.topic.map((item) => (
+                    <Badge key={item.name} variant="secondary">
+                      {item.name}
+                    </Badge>
+                  ))}
+                  {note.status ? (
+                    <Badge role="img" aria-label={`Rating: ${note.status.name}`} variant="outline">
+                      {note.status.name}
+                    </Badge>
+                  ) : null}
+                </>
+              ) : (
+                <>
+                  <span>
+                    Updated{' '}
+                    <time dateTime={note.lastEditedTime}>{formatDate(note.lastEditedTime)}</time>
+                  </span>
+                  {note.topic.map((item) => (
+                    <Badge key={item.name} variant="secondary">
+                      {item.name}
+                    </Badge>
+                  ))}
+                  {note.status ? <Badge variant="outline">{note.status.name}</Badge> : null}
+                  {note.priority ? <Badge variant="outline">{note.priority.name}</Badge> : null}
+                </>
+              )}
+            </div>
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="p-5 sm:p-6">
+          <div className="typeset typeset-docs flex flex-col gap-4">
+            {renderBlocks(note.blocks)}
+          </div>
+        </CardContent>
+      </Card>
     </article>
   )
 }

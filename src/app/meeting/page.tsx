@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import NextLink from 'next/link'
 import { genPageMetadata } from 'app/seo'
 
-import CalendlyEmbed from '@/components/CalendlyEmbed'
+import CalEmbed from '@/components/CalEmbed'
 import SectionContainer from '@/components/SectionContainer'
 import {
   Breadcrumb,
@@ -48,7 +48,7 @@ export default function MeetingPage() {
         </header>
 
         <div className="mt-8">
-          <CalendlyEmbed />
+          <CalEmbed />
         </div>
       </div>
     </SectionContainer>

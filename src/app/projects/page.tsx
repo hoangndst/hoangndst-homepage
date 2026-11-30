@@ -42,40 +42,36 @@ function ProjectThumbnail({
     <Image
       alt={`${title} project preview`}
       src={imgSrc}
-      className={`aspect-video w-full object-cover object-center ${featured ? '' : 'md:w-36'}`}
+      className={`aspect-video w-full object-cover object-center outline outline-1 outline-black/10 dark:outline-white/10 ${featured ? '' : 'md:w-36'}`}
       width={featured ? 720 : 144}
       height={featured ? 405 : 81}
     />
   )
 }
 
-function ProjectActions({
-  title,
-  href,
-  blogHref,
-}: {
-  title: string
-  href?: string
-  blogHref?: string
-}) {
-  if (!href && !blogHref) return null
+function ProjectActions({ title, href }: { title: string; href?: string }) {
+  if (!href) return null
 
   return (
-    <div className="flex flex-wrap gap-2">
-      {href ? (
-        <Button asChild variant="outline" size="xs">
-          <Link href={href} target="_blank" aria-label={`View ${title}`}>
-            View project
-            <ArrowUpRightIcon />
-          </Link>
-        </Button>
-      ) : null}
-      {blogHref ? (
-        <Button asChild variant="ghost" size="xs">
-          <Link href={blogHref}>Read write-up</Link>
-        </Button>
-      ) : null}
-    </div>
+    <Button asChild variant="outline" size="xs">
+      <Link href={href} target="_blank" aria-label={`View project: ${title}`}>
+        View project
+        <ArrowUpRightIcon />
+      </Link>
+    </Button>
+  )
+}
+
+function ProjectWriteUp({ href }: { href?: string }) {
+  if (!href) return null
+
+  return (
+    <Button asChild variant="link" size="xs" className="text-muted-foreground h-6 px-0">
+      <Link href={href}>
+        Read write-up
+        <ArrowUpRightIcon />
+      </Link>
+    </Button>
   )
 }
 
@@ -142,9 +138,12 @@ export default function Projects() {
                         </Badge>
                       ) : null}
                     </div>
-                    <h3 className="font-heading text-balance text-xl font-semibold tracking-tight">
-                      {featuredProject.title.trim()}
-                    </h3>
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <h2 className="font-heading text-balance text-xl font-semibold tracking-tight">
+                        {featuredProject.title.trim()}
+                      </h2>
+                      <ProjectWriteUp href={featuredProject.blogHref} />
+                    </div>
                     <CardDescription className="text-pretty text-sm leading-6">
                       {featuredProject.description}
                     </CardDescription>
@@ -153,7 +152,6 @@ export default function Projects() {
                     <ProjectActions
                       title={featuredProject.title.trim()}
                       href={featuredProject.href}
-                      blogHref={featuredProject.blogHref}
                     />
                   </CardContent>
                 </div>
@@ -191,6 +189,7 @@ export default function Projects() {
                           <h3 className="font-heading text-balance text-base font-semibold tracking-tight">
                             {title}
                           </h3>
+                          <ProjectWriteUp href={project.blogHref} />
                           {isGithubUrl(project.href) ? (
                             <Badge variant="outline" className="text-[0.65rem]">
                               <Image
@@ -213,7 +212,7 @@ export default function Projects() {
                         <ProjectThumbnail title={title} imgSrc={project.imgSrc} />
                       </div>
                     </div>
-                    <ProjectActions title={title} href={project.href} blogHref={project.blogHref} />
+                    <ProjectActions title={title} href={project.href} />
                   </li>
                 )
               })}

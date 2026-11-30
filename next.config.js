@@ -24,13 +24,13 @@ const withMDX = createMDX({
 // You might need to insert additional domains in script-src if you are using external services
 const ContentSecurityPolicy = `
   default-src 'self';
-  script-src 'self' 'unsafe-inline' 'unsafe-eval' *.googletagmanager.com *.google-analytics.com giscus.app https://assets.calendly.com;
+  script-src 'self' 'unsafe-inline' 'unsafe-eval' *.googletagmanager.com *.google-analytics.com giscus.app https://app.cal.com;
   style-src 'self' 'unsafe-inline';
   img-src * blob: data:;
   media-src *.s3.amazonaws.com;
   connect-src 'self' blob: *;
   font-src 'self';
-  frame-src giscus.app https://www.youtube.com https://www.youtube-nocookie.com https://github.com https://calendly.com;
+  frame-src giscus.app https://www.youtube.com https://www.youtube-nocookie.com https://github.com https://app.cal.com;
 `
 
 const securityHeaders = [
