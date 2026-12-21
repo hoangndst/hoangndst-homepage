@@ -82,7 +82,7 @@ export default function Home({ posts, quote }: HomeProps) {
   return (
     <SectionContainer>
       <div className="mx-auto w-full sm:max-w-[768px]">
-        <section className="border-border/70 border-b py-10 sm:py-14" aria-labelledby="home-intro">
+        <section className="py-10 sm:py-14" aria-labelledby="home-intro">
           <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_12rem]">
             <div>
               <h1
@@ -107,7 +107,7 @@ export default function Home({ posts, quote }: HomeProps) {
           </div>
         </section>
 
-        <section className="border-border/70 grid gap-8 border-b py-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
+        <section className="grid gap-8 py-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
           <div>
             <p className="text-muted-foreground mb-4 font-mono text-[10px] uppercase tracking-[0.16em]">
               A thought worth keeping
