@@ -32,9 +32,7 @@ export default async function Page() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <NextLink href="/">Home</NextLink>
-                </BreadcrumbLink>
+                <BreadcrumbLink render={<NextLink href="/" />}>Home</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -48,10 +46,10 @@ export default async function Page() {
           <p className="text-muted-foreground mb-3 font-mono text-xs uppercase tracking-[0.18em]">
             Index
           </p>
-          <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          <h1 className="font-heading text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
             Tags
           </h1>
-          <p className="text-muted-foreground mt-4 max-w-2xl text-base leading-7 text-pretty">
+          <p className="text-muted-foreground mt-4 max-w-2xl text-pretty text-base leading-7">
             The subjects behind the notes.
           </p>
         </header>
@@ -76,7 +74,7 @@ export default async function Page() {
                   </Badge>
                   <ArrowUpRightIcon
                     aria-hidden="true"
-                    className="text-muted-foreground size-4 shrink-0 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-foreground"
+                    className="text-muted-foreground group-hover:text-foreground size-4 shrink-0 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                   />
                 </Link>
               </li>

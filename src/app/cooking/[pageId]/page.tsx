@@ -30,15 +30,11 @@ export default async function CookingDetailPage({ params }: PageProps) {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href="/">Home</Link>
-                </BreadcrumbLink>
+                <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href="/cooking">Cooking</Link>
-                </BreadcrumbLink>
+                <BreadcrumbLink render={<Link href="/cooking" />}>Cooking</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>

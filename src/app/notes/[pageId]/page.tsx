@@ -30,15 +30,11 @@ export default async function NoteDetailPage({ params }: PageProps) {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href="/">Home</Link>
-                </BreadcrumbLink>
+                <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <Link href="/notes">Notes</Link>
-                </BreadcrumbLink>
+                <BreadcrumbLink render={<Link href="/notes" />}>Notes</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>

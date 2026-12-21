@@ -49,14 +49,12 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
               <Breadcrumb>
                 <BreadcrumbList className="min-w-0 flex-nowrap overflow-hidden">
                   <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                      <NextLink href="/">Home</NextLink>
-                    </BreadcrumbLink>
+                    <BreadcrumbLink render={<NextLink href="/" />}>Home</BreadcrumbLink>
                   </BreadcrumbItem>
                   <BreadcrumbSeparator />
                   <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                      <NextLink href={`/${basePath}`}>{baseLabel}</NextLink>
+                    <BreadcrumbLink render={<NextLink href={`/${basePath}`} />}>
+                      {baseLabel}
                     </BreadcrumbLink>
                   </BreadcrumbItem>
                   <BreadcrumbSeparator />
@@ -71,7 +69,7 @@ export default function PostLayout({ content, authorDetails, next, prev, childre
           <header className="pb-6">
             <PageTitle className="mx-auto max-w-3xl text-center">{title}</PageTitle>
             {summary && (
-              <p className="text-muted-foreground mx-auto mt-5 max-w-2xl text-center text-lg leading-8 text-pretty">
+              <p className="text-muted-foreground mx-auto mt-5 max-w-2xl text-pretty text-center text-lg leading-8">
                 {summary}
               </p>
             )}

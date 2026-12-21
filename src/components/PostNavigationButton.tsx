@@ -36,12 +36,7 @@ export default function PostNavigationButton({
   )
 
   const titleMarkup = (
-    <span
-      className={cn(
-        'min-w-0 truncate font-medium',
-        isNext ? 'text-left' : 'text-right'
-      )}
-    >
+    <span className={cn('min-w-0 truncate font-medium', isNext ? 'text-left' : 'text-right')}>
       {title}
     </span>
   )
@@ -51,7 +46,7 @@ export default function PostNavigationButton({
       aria-hidden="true"
       className={cn(
         'text-muted-foreground shrink-0',
-        href && 'group-hover:-translate-x-0.5 transition-transform'
+        href && 'transition-transform group-hover:-translate-x-0.5'
       )}
       size={20}
       weight="bold"
@@ -61,7 +56,7 @@ export default function PostNavigationButton({
       aria-hidden="true"
       className={cn(
         'text-muted-foreground shrink-0',
-        href && 'group-hover:translate-x-0.5 transition-transform'
+        href && 'transition-transform group-hover:translate-x-0.5'
       )}
       size={20}
       weight="bold"
@@ -97,14 +92,12 @@ export default function PostNavigationButton({
 
   return (
     <Button
-      asChild
       variant="outline"
       size="lg"
       className={cn('group h-auto w-full gap-3 py-3 sm:w-1/2', alignment)}
+      render={<NextLink href={href} aria-label={`${label}: ${title}`} />}
     >
-      <NextLink href={href} aria-label={`${label}: ${title}`}>
-        {content}
-      </NextLink>
+      {content}
     </Button>
   )
 }

@@ -19,16 +19,18 @@ const MobileNav = () => {
 
   return (
     <Sheet open={navOpen} onOpenChange={setNavOpen}>
-      <SheetTrigger asChild>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon-sm"
-          className="sm:hidden"
-          aria-label="Toggle menu"
-        >
-          <ListIcon />
-        </Button>
+      <SheetTrigger
+        render={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon-sm"
+            className="sm:hidden"
+            aria-label="Toggle menu"
+          />
+        }
+      >
+        <ListIcon />
       </SheetTrigger>
       <SheetContent side="right" className="w-full sm:max-w-sm">
         <SheetHeader className="sr-only">
@@ -41,11 +43,9 @@ const MobileNav = () => {
               key={link.title}
               variant="ghost"
               className="h-auto justify-start px-2 py-2 text-sm"
-              asChild
+              render={<Link href={link.href} onClick={() => setNavOpen(false)} />}
             >
-              <Link href={link.href} onClick={() => setNavOpen(false)}>
-                {link.title}
-              </Link>
+              {link.title}
             </Button>
           ))}
         </nav>

@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { CaretLeftIcon, CaretRightIcon, DotsThreeIcon } from '@phosphor-icons/react'
-import { Slot } from '@radix-ui/react-slot'
+import { mergeProps } from '@base-ui/react/merge-props'
+import { useRender } from '@base-ui/react/use-render'
 
 import { cn } from '@/lib/utils'
 import { buttonVariants } from '@/components/ui/button'
@@ -33,27 +34,28 @@ function PaginationItem(props: React.ComponentProps<'li'>) {
 
 type PaginationLinkProps = {
   isActive?: boolean
-  asChild?: boolean
-} & React.ComponentProps<'a'>
+} & useRender.ComponentProps<'a'>
 
-function PaginationLink({ className, isActive, asChild = false, ...props }: PaginationLinkProps) {
-  const Comp = asChild ? Slot : 'a'
-
-  return (
-    <Comp
-      aria-current={isActive ? 'page' : undefined}
-      data-slot="pagination-link"
-      data-active={isActive}
-      className={cn(
-        buttonVariants({
-          variant: isActive ? 'outline' : 'ghost',
-          size: 'icon-sm',
-        }),
-        className
-      )}
-      {...props}
-    />
-  )
+function PaginationLink({ className, isActive, render, ...props }: PaginationLinkProps) {
+  return useRender({
+    defaultTagName: 'a',
+    render,
+    props: mergeProps<'a'>(
+      {
+        'aria-current': isActive ? 'page' : undefined,
+        'data-slot': 'pagination-link',
+        'data-active': isActive,
+        className: cn(
+          buttonVariants({
+            variant: isActive ? 'outline' : 'ghost',
+            size: 'icon-sm',
+          }),
+          className
+        ),
+      } as React.ComponentProps<'a'>,
+      props
+    ),
+  })
 }
 
 function PaginationPrevious({ className, ...props }: React.ComponentProps<typeof PaginationLink>) {

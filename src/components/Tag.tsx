@@ -13,13 +13,11 @@ interface Props {
 const Tag = ({ text, className }: Props) => {
   return (
     <span className={cn('mr-1.5', className)}>
-      <Badge asChild variant="secondary">
-        <Link
-          href={`/tags/${slug(text)}`}
-          className="no-underline"
-        >
-          #{text}
-        </Link>
+      <Badge
+        variant="secondary"
+        render={<Link href={`/tags/${slug(text)}`} className="no-underline" />}
+      >
+        #{text}
       </Badge>
     </span>
   )

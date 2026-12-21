@@ -66,9 +66,7 @@ export default function AuthorLayout({ children, content }: Props) {
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <NextLink href="/">Home</NextLink>
-              </BreadcrumbLink>
+              <BreadcrumbLink render={<NextLink href="/" />}>Home</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
@@ -104,17 +102,27 @@ export default function AuthorLayout({ children, content }: Props) {
             <Spotify compact />
           </div>
           <div className="flex w-full gap-2 pt-2">
-            <Button asChild variant="outline" size="sm" className="shrink-0">
-              <a
-                href={`${process.env.BASE_PATH || ''}/api/resume`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Resume
-              </a>
+            <Button
+              variant="outline"
+              size="sm"
+              className="shrink-0"
+              render={
+                <a
+                  href={`${process.env.BASE_PATH || ''}/api/resume`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                />
+              }
+            >
+              Resume
             </Button>
-            <Button asChild variant="default" size="sm" className="min-w-0 flex-1">
-              <NextLink href="/meeting">Book a meeting</NextLink>
+            <Button
+              variant="default"
+              size="sm"
+              className="min-w-0 flex-1"
+              render={<NextLink href="/meeting" />}
+            >
+              Book a meeting
             </Button>
           </div>
         </div>
@@ -311,8 +319,13 @@ export default function AuthorLayout({ children, content }: Props) {
                     />
                   ))}
                 </div>
-                <Button asChild variant="outline" size="sm" className="mt-4">
-                  <NextLink href="/talks">View all talks</NextLink>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-4"
+                  render={<NextLink href="/talks" />}
+                >
+                  View all talks
                 </Button>
               </section>
             )}

@@ -16,9 +16,7 @@ export default function NotFound() {
         <p className="text-muted-foreground mb-8">
           But dont worry, you can find plenty of other things on our homepage.
         </p>
-        <Button asChild>
-          <Link href="/">Back to homepage</Link>
-        </Button>
+        <Button render={<Link href="/" />}>Back to homepage</Button>
       </div>
     </div>
   )

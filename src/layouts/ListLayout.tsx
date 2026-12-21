@@ -85,10 +85,13 @@ function BlogPagination({ totalPages, currentPage }: PaginationProps) {
             {token === 'ellipsis' ? (
               <PaginationEllipsis />
             ) : (
-              <PaginationLink asChild isActive={token === currentPage}>
-                <NextLink href={token === 1 ? `/${basePath}/` : `/${basePath}/page/${token}`}>
-                  {token}
-                </NextLink>
+              <PaginationLink
+                isActive={token === currentPage}
+                render={
+                  <NextLink href={token === 1 ? `/${basePath}/` : `/${basePath}/page/${token}`} />
+                }
+              >
+                {token}
               </PaginationLink>
             )}
           </PaginationItem>
@@ -133,9 +136,7 @@ export default function ListLayout({
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <NextLink href="/">Home</NextLink>
-                </BreadcrumbLink>
+                <BreadcrumbLink render={<NextLink href="/" />}>Home</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
