@@ -53,11 +53,13 @@ function ProjectActions({ title, href }: { title: string; href?: string }) {
   if (!href) return null
 
   return (
-    <Button asChild variant="outline" size="xs">
-      <Link href={href} target="_blank" aria-label={`View project: ${title}`}>
-        View project
-        <ArrowUpRightIcon />
-      </Link>
+    <Button
+      variant="outline"
+      size="xs"
+      render={<Link href={href} target="_blank" aria-label={`View project: ${title}`} />}
+    >
+      View project
+      <ArrowUpRightIcon />
     </Button>
   )
 }
@@ -66,11 +68,14 @@ function ProjectWriteUp({ href }: { href?: string }) {
   if (!href) return null
 
   return (
-    <Button asChild variant="link" size="xs" className="text-muted-foreground h-6 px-0">
-      <Link href={href}>
-        Read write-up
-        <ArrowUpRightIcon />
-      </Link>
+    <Button
+      variant="link"
+      size="xs"
+      className="text-muted-foreground h-6 px-0"
+      render={<Link href={href} />}
+    >
+      Read write-up
+      <ArrowUpRightIcon />
     </Button>
   )
 }
@@ -84,9 +89,7 @@ export default function Projects() {
         <Breadcrumb className="pt-6">
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <Link href="/">Home</Link>
-              </BreadcrumbLink>
+              <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>

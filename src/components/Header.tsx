@@ -46,7 +46,13 @@ const Header = () => {
           >
             <div className="flex items-center">
               <div className="mr-2.5">
-                <Image src="/static/images/logo.png" alt="Logo" width={24} height={24} className="size-6" />
+                <Image
+                  src="/static/images/logo.png"
+                  alt="Logo"
+                  width={24}
+                  height={24}
+                  className="size-6"
+                />
               </div>
               {typeof siteMetadata.headerTitle === 'string' ? (
                 <div className="font-heading hidden text-xl font-semibold tracking-tight sm:block">
@@ -70,15 +76,18 @@ const Header = () => {
               </NextLink>
             ))}
             {overflowLinks.length > 0 ? (
-              <NavigationMenu viewport={false}>
+              <NavigationMenu>
                 <NavigationMenuList>
                   <NavigationMenuItem>
                     <NavigationMenuTrigger className="h-8">More</NavigationMenuTrigger>
                     <NavigationMenuContent className="min-w-44">
                       <div className="flex flex-col gap-1">
                         {overflowLinks.map((link) => (
-                          <NavigationMenuLink key={link.title} asChild>
-                            <NextLink href={link.href}>{link.title}</NextLink>
+                          <NavigationMenuLink
+                            key={link.title}
+                            render={<NextLink href={link.href} />}
+                          >
+                            {link.title}
                           </NavigationMenuLink>
                         ))}
                       </div>

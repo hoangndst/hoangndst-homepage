@@ -172,10 +172,7 @@ const Documents = () => {
   }
 
   return (
-    <div
-      className="bg-card w-full p-2 sm:p-4"
-      style={{ minHeight: MIN_CONTAINER_HEIGHT }}
-    >
+    <div className="bg-card w-full p-2 sm:p-4" style={{ minHeight: MIN_CONTAINER_HEIGHT }}>
       <div className="mb-4 flex items-center justify-between">
         <div className="flex items-center gap-2 text-xl font-bold tracking-tight">
           <EnvelopeSimpleIcon className="text-muted-foreground" aria-hidden="true" />
@@ -253,10 +250,17 @@ const Documents = () => {
                   <TableCell className="text-muted-foreground">{document.size || '-'}</TableCell>
                   <TableCell className="text-right">
                     {document.downloadUrl ? (
-                      <Button asChild variant="outline" size="sm">
-                        <Link href={document.downloadUrl} aria-label={`Download ${document.name}`}>
-                          Download
-                        </Link>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        render={
+                          <Link
+                            href={document.downloadUrl}
+                            aria-label={`Download ${document.name}`}
+                          />
+                        }
+                      >
+                        Download
                       </Button>
                     ) : (
                       <span className="text-muted-foreground text-xs">No action</span>
@@ -274,7 +278,9 @@ const Documents = () => {
           <span className="text-muted-foreground">Rows per page</span>
           <Select
             value={String(rowsPerPage)}
-            onValueChange={(value) => setRowsPerPage(Number(value))}
+            onValueChange={(value) => {
+              if (value !== null) setRowsPerPage(Number(value))
+            }}
           >
             <SelectTrigger className="w-20" aria-label="Rows per page">
               <SelectValue />

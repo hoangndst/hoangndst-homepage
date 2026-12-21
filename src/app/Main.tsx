@@ -40,16 +40,16 @@ function PostListItem({ post, index }: { post: PostMeta; index: number }) {
               {formatDate(date, siteMetadata.locale)}
             </time>
           </div>
-          <h3 className="font-heading mt-2 text-base font-semibold tracking-tight text-balance sm:text-lg">
+          <h3 className="font-heading mt-2 text-balance text-base font-semibold tracking-tight sm:text-lg">
             <Link
               href={`/blog/${slug}`}
-              className="text-foreground transition-colors hover:text-primary"
+              className="text-foreground hover:text-primary transition-colors"
               aria-label={`Read ${title}`}
             >
               {title}
             </Link>
           </h3>
-          <p className="text-muted-foreground mt-1.5 line-clamp-2 text-sm leading-6 text-pretty">
+          <p className="text-muted-foreground mt-1.5 line-clamp-2 text-pretty text-sm leading-6">
             {summary}
           </p>
           <div className="mt-2 flex flex-wrap">
@@ -88,19 +88,17 @@ export default function Home({ posts }: HomeProps) {
             <div>
               <h1
                 id="home-intro"
-                className="font-heading max-w-xl text-4xl font-semibold leading-[1.05] tracking-tight text-balance sm:text-5xl"
+                className="font-heading max-w-xl text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl"
               >
                 Building software for the real world.
               </h1>
-              <p className="text-muted-foreground mt-5 max-w-xl text-base leading-7 text-pretty sm:text-lg">
+              <p className="text-muted-foreground mt-5 max-w-xl text-pretty text-base leading-7 sm:text-lg">
                 Notes from building tech stuff.
               </p>
               <div className="mt-6 flex flex-wrap gap-2">
-                <Button asChild>
-                  <Link href="/blog">Read the blog</Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link href="/about">About</Link>
+                <Button render={<Link href="/blog" />}>Read the blog</Button>
+                <Button variant="outline" render={<Link href="/about" />}>
+                  About
                 </Button>
               </div>
             </div>
@@ -136,8 +134,13 @@ export default function Home({ posts }: HomeProps) {
               </h2>
             </div>
             {filteredPosts.length > MAX_DISPLAY ? (
-              <Button asChild variant="ghost" size="sm" className="text-muted-foreground">
-                <Link href="/blog">View all</Link>
+              <Button
+                variant="ghost"
+                size="sm"
+                className="text-muted-foreground"
+                render={<Link href="/blog" />}
+              >
+                View all
               </Button>
             ) : null}
           </div>
@@ -161,8 +164,8 @@ export default function Home({ posts }: HomeProps) {
 
           {filteredPosts.length > MAX_DISPLAY ? (
             <div className="flex justify-center pt-6">
-              <Button asChild variant="outline">
-                <Link href="/blog">Browse all posts</Link>
+              <Button variant="outline" render={<Link href="/blog" />}>
+                Browse all posts
               </Button>
             </div>
           ) : null}

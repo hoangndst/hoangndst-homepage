@@ -43,14 +43,12 @@ export default function PostMinimal({ content, next, prev, children }: LayoutPro
               <Breadcrumb>
                 <BreadcrumbList className="min-w-0 flex-nowrap overflow-hidden">
                   <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                      <NextLink href="/">Home</NextLink>
-                    </BreadcrumbLink>
+                    <BreadcrumbLink render={<NextLink href="/" />}>Home</BreadcrumbLink>
                   </BreadcrumbItem>
                   <BreadcrumbSeparator />
                   <BreadcrumbItem>
-                    <BreadcrumbLink asChild>
-                      <NextLink href={`/${basePath}`}>{baseLabel}</NextLink>
+                    <BreadcrumbLink render={<NextLink href={`/${basePath}`} />}>
+                      {baseLabel}
                     </BreadcrumbLink>
                   </BreadcrumbItem>
                   <BreadcrumbSeparator />

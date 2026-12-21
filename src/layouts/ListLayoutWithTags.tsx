@@ -76,7 +76,11 @@ function BlogPagination({ totalPages, currentPage }: PaginationProps) {
               rel="prev"
             />
           ) : (
-            <PaginationPrevious aria-disabled="true" className="pointer-events-none opacity-50" href="#" />
+            <PaginationPrevious
+              aria-disabled="true"
+              className="pointer-events-none opacity-50"
+              href="#"
+            />
           )}
         </PaginationItem>
         {pageTokens.map((token, index) => (
@@ -84,10 +88,13 @@ function BlogPagination({ totalPages, currentPage }: PaginationProps) {
             {token === 'ellipsis' ? (
               <PaginationEllipsis />
             ) : (
-              <PaginationLink asChild isActive={token === currentPage}>
-                <NextLink href={token === 1 ? `/${basePath}/` : `/${basePath}/page/${token}`}>
-                  {token}
-                </NextLink>
+              <PaginationLink
+                isActive={token === currentPage}
+                render={
+                  <NextLink href={token === 1 ? `/${basePath}/` : `/${basePath}/page/${token}`} />
+                }
+              >
+                {token}
               </PaginationLink>
             )}
           </PaginationItem>
@@ -96,7 +103,11 @@ function BlogPagination({ totalPages, currentPage }: PaginationProps) {
           {nextPage ? (
             <PaginationNext href={`/${basePath}/page/${currentPage + 1}`} rel="next" />
           ) : (
-            <PaginationNext aria-disabled="true" className="pointer-events-none opacity-50" href="#" />
+            <PaginationNext
+              aria-disabled="true"
+              className="pointer-events-none opacity-50"
+              href="#"
+            />
           )}
         </PaginationItem>
       </PaginationContent>
@@ -120,19 +131,26 @@ function PostRow({ post, index }: { post: PostMeta; index: number }) {
             </Badge>
             <time dateTime={date}>{formatDate(date, siteMetadata.locale)}</time>
           </div>
-          <h2 className="font-heading mt-2 text-lg font-semibold tracking-tight text-balance sm:text-xl">
-            <Link href={`/${path}`} className="text-foreground transition-colors hover:text-primary">
+          <h2 className="font-heading mt-2 text-balance text-lg font-semibold tracking-tight sm:text-xl">
+            <Link
+              href={`/${path}`}
+              className="text-foreground hover:text-primary transition-colors"
+            >
               {title}
             </Link>
           </h2>
-          <p className="text-muted-foreground mt-1.5 max-w-2xl text-sm leading-6 text-pretty">
+          <p className="text-muted-foreground mt-1.5 max-w-2xl text-pretty text-sm leading-6">
             {summary}
           </p>
           <div className="mt-3 flex flex-wrap">
             {tags?.map((tag) => <Tag key={tag} text={tag} className="text-xs" />)}
           </div>
         </div>
-        <Link href={`/${path}`} className="group hidden overflow-hidden md:block" aria-label={`Read ${title}`}>
+        <Link
+          href={`/${path}`}
+          className="group hidden overflow-hidden md:block"
+          aria-label={`Read ${title}`}
+        >
           {images?.[0] ? (
             <Image
               alt=""
@@ -180,9 +198,7 @@ export default function ListLayoutWithTags({
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
-              <BreadcrumbLink asChild>
-                <NextLink href="/">Home</NextLink>
-              </BreadcrumbLink>
+              <BreadcrumbLink render={<NextLink href="/" />}>Home</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
             <BreadcrumbItem>
@@ -196,10 +212,10 @@ export default function ListLayoutWithTags({
         <p className="text-muted-foreground mb-3 font-mono text-xs uppercase tracking-[0.18em]">
           {isTagPage ? 'Topic' : 'Writing'}
         </p>
-        <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+        <h1 className="font-heading text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
           {title}
         </h1>
-        <p className="text-muted-foreground mt-4 max-w-2xl text-base leading-7 text-pretty">
+        <p className="text-muted-foreground mt-4 max-w-2xl text-pretty text-base leading-7">
           {pageDescription}
         </p>
         <div className="mt-5 flex items-center gap-3">
@@ -220,8 +236,13 @@ export default function ListLayoutWithTags({
               aria-hidden="true"
             />
           </div>
-          <Button asChild variant="ghost" size="sm" className="w-fit text-muted-foreground">
-            <NextLink href="/tags">Browse tags</NextLink>
+          <Button
+            variant="ghost"
+            size="sm"
+            className="text-muted-foreground w-fit"
+            render={<NextLink href="/tags" />}
+          >
+            Browse tags
           </Button>
         </div>
       </header>
@@ -240,10 +261,17 @@ export default function ListLayoutWithTags({
                 {searchValue ? `No posts for “${searchValue}”` : 'No posts yet'}
               </p>
               <p className="text-muted-foreground mt-1 text-sm">
-                {searchValue ? 'Try a different search term or browse all posts.' : 'New notes will appear here when they are ready.'}
+                {searchValue
+                  ? 'Try a different search term or browse all posts.'
+                  : 'New notes will appear here when they are ready.'}
               </p>
               {searchValue ? (
-                <Button variant="outline" size="sm" className="mt-4" onClick={() => setSearchValue('')}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  className="mt-4"
+                  onClick={() => setSearchValue('')}
+                >
                   Clear search
                 </Button>
               ) : null}

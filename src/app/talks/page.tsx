@@ -48,9 +48,7 @@ export default function Talks() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <NextLink href="/">Home</NextLink>
-                </BreadcrumbLink>
+                <BreadcrumbLink render={<NextLink href="/" />}>Home</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -64,10 +62,10 @@ export default function Talks() {
           <p className="text-muted-foreground mb-3 font-mono text-xs uppercase tracking-[0.18em]">
             Community work
           </p>
-          <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          <h1 className="font-heading text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
             Talks
           </h1>
-          <p className="text-muted-foreground mt-4 max-w-2xl text-base leading-7 text-pretty">
+          <p className="text-muted-foreground mt-4 max-w-2xl text-pretty text-base leading-7">
             Conferences, community sessions, and notes from sharing what I&apos;ve learned.
           </p>
         </header>
@@ -87,24 +85,33 @@ export default function Talks() {
                       </Badge>
                       <time dateTime={talk.date}>{formatDate(talk.date, siteMetadata.locale)}</time>
                     </div>
-                    <h2 className="font-heading mt-2 text-lg font-semibold tracking-tight text-balance sm:text-xl">
+                    <h2 className="font-heading mt-2 text-balance text-lg font-semibold tracking-tight sm:text-xl">
                       {talk.url ? (
-                        <Link href={talk.url} target="_blank" className="text-foreground hover:text-primary transition-colors">
+                        <Link
+                          href={talk.url}
+                          target="_blank"
+                          className="text-foreground hover:text-primary transition-colors"
+                        >
                           {talk.title}
                         </Link>
                       ) : (
                         talk.title
                       )}
                     </h2>
-                    <p className="text-muted-foreground mt-2 max-w-2xl text-sm leading-6 text-pretty">
+                    <p className="text-muted-foreground mt-2 max-w-2xl text-pretty text-sm leading-6">
                       {talk.summary}
                     </p>
                     {talk.url ? (
-                      <Button asChild variant="outline" size="xs" className="mt-4">
-                        <Link href={talk.url} target="_blank" aria-label={`View ${talk.title}`}>
-                          View talk
-                          <ArrowUpRightIcon data-icon="inline-end" />
-                        </Link>
+                      <Button
+                        variant="outline"
+                        size="xs"
+                        className="mt-4"
+                        render={
+                          <Link href={talk.url} target="_blank" aria-label={`View ${talk.title}`} />
+                        }
+                      >
+                        View talk
+                        <ArrowUpRightIcon data-icon="inline-end" />
                       </Button>
                     ) : null}
                   </div>

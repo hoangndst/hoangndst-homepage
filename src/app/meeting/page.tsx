@@ -23,9 +23,7 @@ export default function MeetingPage() {
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
-                <BreadcrumbLink asChild>
-                  <NextLink href="/">Home</NextLink>
-                </BreadcrumbLink>
+                <BreadcrumbLink render={<NextLink href="/" />}>Home</BreadcrumbLink>
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
@@ -39,12 +37,10 @@ export default function MeetingPage() {
           <p className="text-muted-foreground mb-3 font-mono text-xs uppercase tracking-[0.18em]">
             Open calendar
           </p>
-          <h1 className="font-heading text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
+          <h1 className="font-heading text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
             Book a conversation
           </h1>
-          <p className="text-muted-foreground mt-4 text-base leading-7">
-            Choose a time to chat.
-          </p>
+          <p className="text-muted-foreground mt-4 text-base leading-7">Choose a time to chat.</p>
         </header>
 
         <div className="mt-8">
