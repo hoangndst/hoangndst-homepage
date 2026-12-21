@@ -92,7 +92,7 @@
     }
     /* Anchors. */
     &:where([id]) {
-      scroll-margin-block-start: var(--typeset-flow);
+      scroll-margin-block-start: 6rem;
     }
 
     /* Headings own the space below them. */

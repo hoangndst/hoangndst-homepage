@@ -1,7 +1,7 @@
 'use client'
 
 import { Doc } from '@/data/documentsData'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   CaretLeftIcon,
   CaretRightIcon,
@@ -11,7 +11,7 @@ import {
 } from '@phosphor-icons/react'
 import Link from './Link'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+import { Card, CardContent } from '@/components/ui/card'
 import {
   Select,
   SelectContent,
@@ -64,7 +64,7 @@ function SkeletonTable({ rows = 10 }) {
     <Table>
       <TableHeader>
         <TableRow>
-          <TableHead colSpan={5} className="h-12">
+          <TableHead colSpan={4} className="h-12">
             <Skeleton className="mx-auto h-4 w-1/3" />
           </TableHead>
         </TableRow>
@@ -72,9 +72,6 @@ function SkeletonTable({ rows = 10 }) {
       <TableBody>
         {Array.from({ length: rows }).map((_, i) => (
           <TableRow key={`documents-skeleton-row-${i}`}>
-            <TableCell>
-              <Skeleton className="h-4 w-4" />
-            </TableCell>
             <TableCell>
               <Skeleton className="h-4 w-32" />
             </TableCell>
@@ -99,20 +96,22 @@ const Documents = () => {
   const [currentPage, setCurrentPage] = useState(1)
   const [isLoading, setIsLoading] = useState(true)
   const [rowsPerPage, setRowsPerPage] = useState(ROWS_PER_PAGE_OPTIONS[0])
-  const [selectedDocuments, setSelectedDocuments] = useState<string[]>([])
+  const [error, setError] = useState<string | null>(null)
 
   // Fetch documents function (used on mount and refresh)
   const fetchDocuments = async () => {
     setIsLoading(true)
+    setError(null)
     try {
       const response = await fetch(`/api/documents`)
       const data = await response.json()
-      if (response.ok) {
-        const objects = data.objects
-        setDocuments(objects)
+      if (!response.ok) {
+        throw new Error(data.error || 'Unable to load documents.')
       }
+      setDocuments(Array.isArray(data.objects) ? data.objects : [])
     } catch (err) {
       console.error('Failed to fetch documents:', err)
+      setError(err instanceof Error ? err.message : 'Unable to load documents.')
     } finally {
       setIsLoading(false)
     }
@@ -132,44 +131,9 @@ const Documents = () => {
     (currentPage - 1) * rowsPerPage,
     currentPage * rowsPerPage
   )
-  const currentPageDocumentNames = useMemo(
-    () => paginatedDocuments.map((document) => document.name),
-    [paginatedDocuments]
-  )
-  const hasAnyOnPageSelected = currentPageDocumentNames.some((name) =>
-    selectedDocuments.includes(name)
-  )
-  const areAllOnPageSelected =
-    currentPageDocumentNames.length > 0 &&
-    currentPageDocumentNames.every((name) => selectedDocuments.includes(name))
   const totalDocs = documents.length
   const startIdx = totalDocs === 0 ? 0 : (currentPage - 1) * rowsPerPage + 1
   const endIdx = Math.min(currentPage * rowsPerPage, totalDocs)
-
-  const toggleSelectAllOnPage = (checked: boolean | 'indeterminate') => {
-    const nextChecked = checked === true
-
-    setSelectedDocuments((previous) => {
-      if (!nextChecked) {
-        return previous.filter((name) => !currentPageDocumentNames.includes(name))
-      }
-
-      const merged = new Set(previous)
-      currentPageDocumentNames.forEach((name) => merged.add(name))
-      return Array.from(merged)
-    })
-  }
-
-  const toggleRowSelection = (documentName: string, checked: boolean | 'indeterminate') => {
-    const nextChecked = checked === true
-    setSelectedDocuments((previous) => {
-      if (nextChecked) {
-        return previous.includes(documentName) ? previous : [...previous, documentName]
-      }
-
-      return previous.filter((name) => name !== documentName)
-    })
-  }
 
   return (
     <div className="bg-card w-full p-2 sm:p-4" style={{ minHeight: MIN_CONTAINER_HEIGHT }}>
@@ -199,82 +163,88 @@ const Documents = () => {
       <div className="w-full">
         {isLoading ? (
           <SkeletonTable rows={rowsPerPage} />
+        ) : error ? (
+          <Card role="alert">
+            <CardContent className="flex flex-col items-start gap-3 py-6">
+              <div>
+                <p className="font-medium">Documents couldn’t be loaded</p>
+                <p className="text-muted-foreground mt-1 text-sm">{error}</p>
+              </div>
+              <Button type="button" variant="outline" size="sm" onClick={fetchDocuments}>
+                Try again
+              </Button>
+            </CardContent>
+          </Card>
+        ) : totalDocs === 0 ? (
+          <Card>
+            <CardContent className="py-6">
+              <p className="font-medium">No documents available</p>
+              <p className="text-muted-foreground mt-1 text-sm">Check back later for updates.</p>
+            </CardContent>
+          </Card>
         ) : (
-          <Table>
-            <TableHeader className="bg-muted/60">
-              <TableRow>
-                <TableHead className="w-10">
-                  <Checkbox
-                    checked={areAllOnPageSelected}
-                    indeterminate={hasAnyOnPageSelected && !areAllOnPageSelected}
-                    onCheckedChange={toggleSelectAllOnPage}
-                    aria-label="Select all documents on current page"
-                  />
-                </TableHead>
-                <TableHead>Name</TableHead>
-                <TableHead>Last Modified</TableHead>
-                <TableHead>Size</TableHead>
-                <TableHead className="text-right">Actions</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {paginatedDocuments.map((document) => (
-                <TableRow key={document.name}>
-                  <TableCell>
-                    <Checkbox
-                      checked={selectedDocuments.includes(document.name)}
-                      onCheckedChange={(checked) => toggleRowSelection(document.name, checked)}
-                      aria-label={`Select ${document.name}`}
-                    />
-                  </TableCell>
-                  <TableCell className="max-w-[340px]">
-                    <div className="flex items-center gap-2">
-                      {getFileIcon()}
-                      <span className="truncate font-medium">
-                        {document.downloadUrl ? (
-                          <Link
-                            href={document.downloadUrl}
-                            aria-label={`Open ${document.name}`}
-                            className="focus-visible:ring-ring underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2"
-                          >
-                            {document.name}
-                          </Link>
-                        ) : (
-                          document.name
-                        )}
-                      </span>
-                    </div>
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">
-                    {formatDate(document.lastModified)}
-                  </TableCell>
-                  <TableCell className="text-muted-foreground">{document.size || '-'}</TableCell>
-                  <TableCell className="text-right">
-                    {document.downloadUrl ? (
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        render={
-                          <Link
-                            href={document.downloadUrl}
-                            aria-label={`Download ${document.name}`}
-                          />
-                        }
-                      >
-                        Download
-                      </Button>
-                    ) : (
-                      <span className="text-muted-foreground text-xs">No action</span>
-                    )}
-                  </TableCell>
+          <div className="overflow-x-auto">
+            <Table>
+              <TableHeader className="bg-muted/60">
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Last Modified</TableHead>
+                  <TableHead>Size</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
+              </TableHeader>
+              <TableBody>
+                {paginatedDocuments.map((document) => (
+                  <TableRow key={document.name}>
+                    <TableCell className="max-w-[340px]">
+                      <div className="flex items-center gap-2">
+                        {getFileIcon()}
+                        <span className="truncate font-medium">
+                          {document.downloadUrl ? (
+                            <Link
+                              href={document.downloadUrl}
+                              aria-label={`Open ${document.name}`}
+                              className="focus-visible:ring-ring underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2"
+                            >
+                              {document.name}
+                            </Link>
+                          ) : (
+                            document.name
+                          )}
+                        </span>
+                      </div>
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">
+                      {formatDate(document.lastModified)}
+                    </TableCell>
+                    <TableCell className="text-muted-foreground">{document.size || '-'}</TableCell>
+                    <TableCell className="text-right">
+                      {document.downloadUrl ? (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          render={
+                            <Link
+                              href={document.downloadUrl}
+                              aria-label={`Download ${document.name}`}
+                            />
+                          }
+                        >
+                          Download
+                        </Button>
+                      ) : (
+                        <span className="text-muted-foreground text-xs">No action</span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
         )}
       </div>
       {/* Pagination Controls */}
-      {totalPages >= 1 && (
+      {!isLoading && !error && totalDocs > 0 && totalPages > 1 && (
         <div className="mt-4 flex flex-wrap items-center justify-end gap-2 text-sm">
           <span className="text-muted-foreground">Rows per page</span>
           <Select

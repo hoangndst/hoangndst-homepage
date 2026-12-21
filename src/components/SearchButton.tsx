@@ -65,10 +65,7 @@ const SearchButton = () => {
       setIsLoading(true)
       setErrorMessage(null)
       try {
-        const response = await fetch(searchDocumentPath, {
-          cache: 'no-store',
-          signal: controller.signal,
-        })
+        const response = await fetch(searchDocumentPath, { signal: controller.signal })
         if (!response.ok) {
           throw new Error(`Search index request failed with status ${response.status}`)
         }
@@ -149,8 +146,8 @@ const SearchButton = () => {
         variant="ghost"
         size="sm"
         onClick={() => setIsOpen(true)}
-        aria-label="Open search dialog"
-        className="gap-1.5"
+        aria-label="Search blog posts"
+        className="min-h-11 gap-1.5 px-3"
       >
         <MagnifyingGlassIcon />
         <span className="hidden sm:inline">Search</span>
@@ -162,7 +159,7 @@ const SearchButton = () => {
         onOpenChange={setIsOpen}
         title="Search posts"
         description="Search blog posts by title, summary, tags, or content."
-        className="border-border/70 bg-popover top-[12%] translate-y-0 p-0 shadow-xl ring-1 ring-foreground/10 sm:max-w-2xl"
+        className="border-border/70 bg-popover ring-foreground/10 top-[12%] translate-y-0 p-0 shadow-xl ring-1 sm:max-w-2xl"
       >
         <Command shouldFilter={false} className="rounded-none">
           <div className="border-border/70 flex items-center justify-between border-b px-4 py-3">
@@ -176,7 +173,7 @@ const SearchButton = () => {
           <CommandInput
             value={query}
             onValueChange={setQuery}
-            placeholder="Search posts and notes"
+            placeholder="Search blog posts"
             autoFocus
           />
           <CommandList className="max-h-[min(26rem,calc(100vh-15rem))] p-1">
@@ -187,7 +184,9 @@ const SearchButton = () => {
                 ))}
               </div>
             ) : null}
-            {errorMessage ? <CommandEmpty className="text-destructive">{errorMessage}</CommandEmpty> : null}
+            {errorMessage ? (
+              <CommandEmpty className="text-destructive">{errorMessage}</CommandEmpty>
+            ) : null}
             {!isLoading && !errorMessage ? (
               <>
                 <CommandEmpty>

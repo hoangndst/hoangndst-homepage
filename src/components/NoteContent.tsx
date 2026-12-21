@@ -5,6 +5,7 @@ import Link from '@/components/Link'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
+import { Button } from '@/components/ui/button'
 import Youtube from '@/components/Youtube'
 import type { NoteBlock, NotionNotePayload, NoteTextSpan } from '@/lib/notion'
 
@@ -416,18 +417,21 @@ export default function NoteContent({
   const [note, setNote] = useState<NotionNotePayload | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
+    const controller = new AbortController()
     const fetchNote = async () => {
       setIsLoading(true)
       setError(null)
       try {
-        const response = await fetch(`${apiBasePath}/${pageId}`)
+        const response = await fetch(`${apiBasePath}/${pageId}`, { signal: controller.signal })
         const data = (await response.json()) as ApiResponse
         if (!response.ok) return setError(data.error || 'Unable to load note from Notion.')
         if (!data.note) return setError('No note content available.')
         setNote(data.note)
       } catch (err) {
+        if (controller.signal.aborted) return
         setError('Network error while fetching note.')
         console.error('Failed to fetch note:', err)
       } finally {
@@ -435,7 +439,14 @@ export default function NoteContent({
       }
     }
     fetchNote()
-  }, [pageId, apiBasePath])
+    return () => controller.abort()
+  }, [pageId, apiBasePath, retryCount])
+
+  const retry = () => {
+    setIsLoading(true)
+    setError(null)
+    setRetryCount((count) => count + 1)
+  }
 
   if (isLoading)
     return (
@@ -457,6 +468,9 @@ export default function NoteContent({
             <h2>Unable to load page</h2>
           </CardTitle>
           <CardDescription>{error}</CardDescription>
+          <Button type="button" variant="outline" size="sm" onClick={retry} className="w-fit">
+            Try again
+          </Button>
         </CardHeader>
       </Card>
     )

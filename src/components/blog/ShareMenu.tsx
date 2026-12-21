@@ -7,10 +7,22 @@ import {
   LinkIcon,
   ShareNetworkIcon,
 } from '@phosphor-icons/react'
-import { useEffect, useRef, useState, type SyntheticEvent } from 'react'
-import { ClaudeIcon, CursorIcon, GrokIcon, MarkdownIcon, OpenAIIcon } from '@/components/blog/brand-icons'
+import { useState } from 'react'
+import {
+  ClaudeIcon,
+  CursorIcon,
+  GrokIcon,
+  MarkdownIcon,
+  OpenAIIcon,
+} from '@/components/blog/brand-icons'
 import { Button } from '@/components/ui/button'
-import { cn } from '@/lib/utils'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 
 type ShareMenuProps = {
   title: string
@@ -37,28 +49,6 @@ async function copyText(value: string) {
 
 export default function ShareMenu({ title, url, rawUrl }: ShareMenuProps) {
   const [copied, setCopied] = useState(false)
-  const menuRef = useRef<HTMLDetailsElement>(null)
-
-  useEffect(() => {
-    const handlePointerDown = (event: PointerEvent) => {
-      if (!menuRef.current?.contains(event.target as Node)) {
-        menuRef.current?.removeAttribute('open')
-      }
-    }
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        menuRef.current?.removeAttribute('open')
-      }
-    }
-
-    document.addEventListener('pointerdown', handlePointerDown)
-    document.addEventListener('keydown', handleKeyDown)
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
-      document.removeEventListener('keydown', handleKeyDown)
-    }
-  }, [])
 
   const markCopied = () => {
     setCopied(true)
@@ -93,17 +83,13 @@ export default function ShareMenu({ title, url, rawUrl }: ShareMenuProps) {
     await copyLink()
   }
 
-  const closeMenu = (event: SyntheticEvent<HTMLElement>) => {
-    event.currentTarget.closest('details')?.removeAttribute('open')
-  }
-
   const aiPrompt = `Read ${url}, I want to ask questions about it.`
 
   return (
     <div className="flex items-center gap-1">
       <div className="flex items-center">
         <Button
-          className="gap-1.5"
+          className="min-h-9 gap-1.5"
           onClick={() => void copyPage()}
           size="sm"
           type="button"
@@ -112,78 +98,96 @@ export default function ShareMenu({ title, url, rawUrl }: ShareMenuProps) {
           {copied ? <CheckIcon weight="bold" /> : <CopyIcon />}
           <span className="hidden sm:inline">{copied ? 'Copied' : 'Copy page'}</span>
         </Button>
-        <details className="group relative" ref={menuRef}>
-          <summary
-            aria-label="More article actions"
-            className={cn(
-              'flex h-7 cursor-pointer list-none items-center border border-l-0 border-border bg-background px-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&::-webkit-details-marker]:hidden',
-              'focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring'
-            )}
+        <DropdownMenu>
+          <DropdownMenuTrigger
+            render={
+              <Button
+                aria-label="More article actions"
+                className="min-h-9 min-w-9 border-l-0"
+                size="icon-sm"
+                type="button"
+                variant="outline"
+              />
+            }
           >
-            <CaretDownIcon aria-hidden="true" className="size-3" weight="bold" />
-          </summary>
-          <div className="absolute right-0 top-full z-30 mt-2 w-52 border border-border bg-popover p-1 text-popover-foreground shadow-lg">
-            <button
-              className="flex w-full items-center gap-2 px-2.5 py-2 text-left text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              onClick={(event) => {
-                closeMenu(event)
-                void copyLink()
-              }}
-              type="button"
-            >
-              <LinkIcon aria-hidden="true" className="size-4" />
+            <CaretDownIcon aria-hidden="true" weight="bold" />
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-52 p-1">
+            <DropdownMenuItem className="min-h-9" onClick={() => void copyLink()}>
+              <LinkIcon aria-hidden="true" />
               {copied ? 'Copied link' : 'Copy link'}
-            </button>
-            <a
-              className="flex items-center gap-2 px-2.5 py-2 text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              href={rawUrl}
-              rel="noreferrer"
-              target="_blank"
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="min-h-9"
+              render={<a href={rawUrl} rel="noreferrer" target="_blank" />}
             >
               <MarkdownIcon className="size-4" />
               View as Markdown
-            </a>
-            <div className="my-1 border-t border-border" />
-            <a
-              className="flex items-center gap-2 px-2.5 py-2 text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              href={`https://chatgpt.com/?hints=search&q=${encodeURIComponent(aiPrompt)}`}
-              rel="noreferrer"
-              target="_blank"
+            </DropdownMenuItem>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              className="min-h-9"
+              render={
+                <a
+                  href={`https://chatgpt.com/?hints=search&q=${encodeURIComponent(aiPrompt)}`}
+                  rel="noreferrer"
+                  target="_blank"
+                />
+              }
             >
               <OpenAIIcon className="size-4" />
               Open in ChatGPT
-            </a>
-            <a
-              className="flex items-center gap-2 px-2.5 py-2 text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              href={`https://claude.ai/new?q=${encodeURIComponent(aiPrompt)}`}
-              rel="noreferrer"
-              target="_blank"
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="min-h-9"
+              render={
+                <a
+                  href={`https://claude.ai/new?q=${encodeURIComponent(aiPrompt)}`}
+                  rel="noreferrer"
+                  target="_blank"
+                />
+              }
             >
               <ClaudeIcon className="size-4" />
               Open in Claude
-            </a>
-            <a
-              className="flex items-center gap-2 px-2.5 py-2 text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              href={`https://cursor.com/link/prompt?text=${encodeURIComponent(aiPrompt)}`}
-              rel="noreferrer"
-              target="_blank"
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="min-h-9"
+              render={
+                <a
+                  href={`https://cursor.com/link/prompt?text=${encodeURIComponent(aiPrompt)}`}
+                  rel="noreferrer"
+                  target="_blank"
+                />
+              }
             >
               <CursorIcon className="size-4" />
               Open in Cursor
-            </a>
-            <a
-              className="flex items-center gap-2 px-2.5 py-2 text-xs transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-              href={`https://grok.com/?q=${encodeURIComponent(aiPrompt)}`}
-              rel="noreferrer"
-              target="_blank"
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="min-h-9"
+              render={
+                <a
+                  href={`https://grok.com/?q=${encodeURIComponent(aiPrompt)}`}
+                  rel="noreferrer"
+                  target="_blank"
+                />
+              }
             >
               <GrokIcon className="size-4" />
               Open in Grok
-            </a>
-          </div>
-        </details>
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
-      <Button aria-label="Share article" onClick={() => void share()} size="icon-sm" type="button" variant="ghost">
+      <Button
+        aria-label="Share article"
+        className="min-h-9 min-w-9"
+        onClick={() => void share()}
+        size="icon-sm"
+        type="button"
+        variant="ghost"
+      >
         <ShareNetworkIcon aria-hidden="true" />
       </Button>
     </div>

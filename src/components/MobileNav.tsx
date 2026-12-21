@@ -1,7 +1,8 @@
 'use client'
 
 import { useState } from 'react'
-import { ListIcon } from '@phosphor-icons/react'
+import { ListIcon, XIcon } from '@phosphor-icons/react'
+import { usePathname } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import {
   Sheet,
@@ -15,7 +16,10 @@ import Link from './Link'
 import headerNavLinks from '@/data/headerNavLinks'
 
 const MobileNav = () => {
+  const pathname = usePathname()
   const [navOpen, setNavOpen] = useState(false)
+  const isActivePath = (href: string) =>
+    pathname === href || (href !== '/' && pathname.startsWith(`${href}/`))
 
   return (
     <Sheet open={navOpen} onOpenChange={setNavOpen}>
@@ -25,12 +29,12 @@ const MobileNav = () => {
             type="button"
             variant="ghost"
             size="icon-sm"
-            className="sm:hidden"
-            aria-label="Toggle menu"
+            className="min-h-11 min-w-11 sm:hidden"
+            aria-label={navOpen ? 'Close navigation menu' : 'Open navigation menu'}
           />
         }
       >
-        <ListIcon />
+        {navOpen ? <XIcon aria-hidden="true" /> : <ListIcon aria-hidden="true" />}
       </SheetTrigger>
       <SheetContent side="right" className="w-full sm:max-w-sm">
         <SheetHeader className="sr-only">
@@ -41,9 +45,15 @@ const MobileNav = () => {
           {headerNavLinks.map((link) => (
             <Button
               key={link.title}
-              variant="ghost"
-              className="h-auto justify-start px-2 py-2 text-sm"
-              render={<Link href={link.href} onClick={() => setNavOpen(false)} />}
+              variant={isActivePath(link.href) ? 'secondary' : 'ghost'}
+              className="h-auto min-h-11 justify-start px-3 py-2 text-sm"
+              render={
+                <Link
+                  href={link.href}
+                  aria-current={isActivePath(link.href) ? 'page' : undefined}
+                  onClick={() => setNavOpen(false)}
+                />
+              }
             >
               {link.title}
             </Button>

@@ -15,12 +15,7 @@ type PostTopNavigationProps = {
   title: string
 }
 
-export default function PostTopNavigation({
-  next,
-  prev,
-  path,
-  title,
-}: PostTopNavigationProps) {
+export default function PostTopNavigation({ next, prev, path, title }: PostTopNavigationProps) {
   const url = `${siteMetadata.siteUrl}/${path}`
   const rawUrl = `/${path}/raw`
 
@@ -32,7 +27,7 @@ export default function PostTopNavigation({
           href={`/${next.path}`}
           aria-label={`Next post: ${next.title}`}
           title={`Next: ${next.title}`}
-          className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-7 items-center justify-center transition-colors"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-9 items-center justify-center transition-colors"
         >
           <CaretLeftIcon aria-hidden="true" className="size-4" weight="bold" />
         </NextLink>
@@ -42,7 +37,7 @@ export default function PostTopNavigation({
           href={`/${prev.path}`}
           aria-label={`Previous post: ${prev.title}`}
           title={`Previous: ${prev.title}`}
-          className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-7 items-center justify-center transition-colors"
+          className="text-muted-foreground hover:bg-muted hover:text-foreground inline-flex size-9 items-center justify-center transition-colors"
         >
           <CaretRightIcon aria-hidden="true" className="size-4" weight="bold" />
         </NextLink>

@@ -20,6 +20,7 @@ const ThemeSwitch = () => {
         type="button"
         variant="ghost"
         size="icon-sm"
+        className="min-h-11 min-w-11"
         aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
         onClick={() => setTheme(isDark ? 'light' : 'dark')}
       >

@@ -201,9 +201,21 @@ export default function ListLayoutWithTags({
               <BreadcrumbLink render={<NextLink href="/" />}>Home</BreadcrumbLink>
             </BreadcrumbItem>
             <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>{isTagPage ? 'Tags' : title}</BreadcrumbPage>
-            </BreadcrumbItem>
+            {isTagPage ? (
+              <>
+                <BreadcrumbItem>
+                  <BreadcrumbLink render={<NextLink href="/tags" />}>Tags</BreadcrumbLink>
+                </BreadcrumbItem>
+                <BreadcrumbSeparator />
+                <BreadcrumbItem>
+                  <BreadcrumbPage>{title}</BreadcrumbPage>
+                </BreadcrumbItem>
+              </>
+            ) : (
+              <BreadcrumbItem>
+                <BreadcrumbPage>{title === 'All posts' ? 'Blog' : title}</BreadcrumbPage>
+              </BreadcrumbItem>
+            )}
           </BreadcrumbList>
         </Breadcrumb>
       </div>
