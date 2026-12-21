@@ -4,16 +4,16 @@
   "private": true,
   "scripts": {
     "content:generate": "node --import tsx scripts/generate-content.mts",
-    "content:check": "yarn content:generate && node --import tsx scripts/content-check.mts",
-    "predev": "yarn content:generate",
-    "build": "yarn content:generate && cross-env INIT_CWD=$PWD next build",
+    "content:check": "bun run content:generate && node --import tsx scripts/content-check.mts",
+    "predev": "bun run content:generate",
+    "build": "bun run content:generate && cross-env INIT_CWD=$PWD next build",
     "start": "next dev",
     "dev": "cross-env INIT_CWD=$PWD next dev",
     "serve": "next start",
     "analyze": "cross-env ANALYZE=true next build",
     "lint": "eslint src/app src/components src/lib src/layouts scripts",
     "prepare": "husky",
-    "preview": "yarn build && next start"
+    "preview": "bun run build && next start"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.777.0",
@@ -104,5 +104,5 @@
       "prettier --write"
     ]
   },
-  "packageManager": "yarn@3.6.1"
+  "packageManager": "bun@1.5.0"
 }
