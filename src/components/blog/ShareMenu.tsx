@@ -89,7 +89,7 @@ export default function ShareMenu({ title, url, rawUrl }: ShareMenuProps) {
     <div className="flex items-center gap-1">
       <div className="flex items-center">
         <Button
-          className="min-h-11 gap-1.5"
+          className="min-h-9 gap-1.5"
           onClick={() => void copyPage()}
           size="sm"
           type="button"
@@ -103,7 +103,7 @@ export default function ShareMenu({ title, url, rawUrl }: ShareMenuProps) {
             render={
               <Button
                 aria-label="More article actions"
-                className="min-h-11 min-w-11 border-l-0"
+                className="min-h-9 min-w-9 border-l-0"
                 size="icon-sm"
                 type="button"
                 variant="outline"
@@ -113,12 +113,12 @@ export default function ShareMenu({ title, url, rawUrl }: ShareMenuProps) {
             <CaretDownIcon aria-hidden="true" weight="bold" />
           </DropdownMenuTrigger>
           <DropdownMenuContent align="end" className="w-52 p-1">
-            <DropdownMenuItem className="min-h-11" onClick={() => void copyLink()}>
+            <DropdownMenuItem className="min-h-9" onClick={() => void copyLink()}>
               <LinkIcon aria-hidden="true" />
               {copied ? 'Copied link' : 'Copy link'}
             </DropdownMenuItem>
             <DropdownMenuItem
-              className="min-h-11"
+              className="min-h-9"
               render={<a href={rawUrl} rel="noreferrer" target="_blank" />}
             >
               <MarkdownIcon className="size-4" />
@@ -126,7 +126,7 @@ export default function ShareMenu({ title, url, rawUrl }: ShareMenuProps) {
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem
-              className="min-h-11"
+              className="min-h-9"
               render={
                 <a
                   href={`https://chatgpt.com/?hints=search&q=${encodeURIComponent(aiPrompt)}`}
@@ -139,7 +139,7 @@ export default function ShareMenu({ title, url, rawUrl }: ShareMenuProps) {
               Open in ChatGPT
             </DropdownMenuItem>
             <DropdownMenuItem
-              className="min-h-11"
+              className="min-h-9"
               render={
                 <a
                   href={`https://claude.ai/new?q=${encodeURIComponent(aiPrompt)}`}
@@ -152,7 +152,7 @@ export default function ShareMenu({ title, url, rawUrl }: ShareMenuProps) {
               Open in Claude
             </DropdownMenuItem>
             <DropdownMenuItem
-              className="min-h-11"
+              className="min-h-9"
               render={
                 <a
                   href={`https://cursor.com/link/prompt?text=${encodeURIComponent(aiPrompt)}`}
@@ -165,7 +165,7 @@ export default function ShareMenu({ title, url, rawUrl }: ShareMenuProps) {
               Open in Cursor
             </DropdownMenuItem>
             <DropdownMenuItem
-              className="min-h-11"
+              className="min-h-9"
               render={
                 <a
                   href={`https://grok.com/?q=${encodeURIComponent(aiPrompt)}`}
@@ -182,7 +182,7 @@ export default function ShareMenu({ title, url, rawUrl }: ShareMenuProps) {
       </div>
       <Button
         aria-label="Share article"
-        className="min-h-11 min-w-11"
+        className="min-h-9 min-w-9"
         onClick={() => void share()}
         size="icon-sm"
         type="button"
