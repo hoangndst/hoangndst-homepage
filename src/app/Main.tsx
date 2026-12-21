@@ -101,7 +101,7 @@ export default function Home({ posts, quote }: HomeProps) {
                 </Button>
               </div>
             </div>
-            <div className="border-border/70 mx-auto w-40 md:mx-0 md:w-full md:border-l md:pl-6">
+            <div className="mx-auto w-40 md:mx-0 md:w-full">
               <Gopher />
             </div>
           </div>

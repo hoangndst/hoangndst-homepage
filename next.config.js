@@ -82,9 +82,6 @@ module.exports = () => {
   return plugins.reduce((acc, next) => next(acc), {
     basePath,
     reactStrictMode: true,
-    experimental: {
-      viewTransition: true,
-    },
     pageExtensions: ['ts', 'tsx', 'js', 'jsx', 'md', 'mdx'],
     images: {
       remotePatterns: [

@@ -6,7 +6,7 @@
     "content:generate": "node --import tsx scripts/generate-content.mts",
     "content:check": "bun run content:generate && node --import tsx scripts/content-check.mts",
     "predev": "bun run content:generate",
-    "build": "bun run content:generate && cross-env INIT_CWD=$PWD next build",
+    "build": "bun run content:generate && cross-env INIT_CWD=$PWD NODE_OPTIONS=--disable-warning=DEP0040 next build",
     "start": "next dev",
     "dev": "cross-env INIT_CWD=$PWD next dev",
     "serve": "next start",
