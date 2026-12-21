@@ -8,6 +8,7 @@ import MobileNav from './MobileNav'
 import ThemeSwitch from './ThemeSwitch'
 import SearchButton from './SearchButton'
 import NextLink from 'next/link'
+import { usePathname } from 'next/navigation'
 import {
   NavigationMenu,
   NavigationMenuContent,
@@ -20,6 +21,9 @@ import {
 import { cn } from '@/lib/utils'
 
 const Header = () => {
+  const pathname = usePathname()
+  const isActivePath = (href: string) =>
+    pathname === href || (href !== '/' && pathname.startsWith(`${href}/`))
   const primaryLinkSet = new Set(['/blog', '/talks', '/projects', '/about'])
   const primaryLinks = headerNavLinks.filter(
     (link) => link.href !== '/' && primaryLinkSet.has(link.href)
@@ -48,7 +52,7 @@ const Header = () => {
               <div className="mr-2.5">
                 <Image
                   src="/static/images/logo.png"
-                  alt="Logo"
+                  alt=""
                   width={24}
                   height={24}
                   className="size-6"
@@ -70,7 +74,12 @@ const Header = () => {
               <NextLink
                 key={link.title}
                 href={link.href}
-                className={cn(navigationMenuTriggerStyle(), 'h-8')}
+                aria-current={isActivePath(link.href) ? 'page' : undefined}
+                className={cn(
+                  navigationMenuTriggerStyle(),
+                  'h-8',
+                  isActivePath(link.href) && 'bg-muted text-foreground'
+                )}
               >
                 {link.title}
               </NextLink>
@@ -84,8 +93,14 @@ const Header = () => {
                       <div className="flex flex-col gap-1">
                         {overflowLinks.map((link) => (
                           <NavigationMenuLink
+                            active={isActivePath(link.href)}
                             key={link.title}
-                            render={<NextLink href={link.href} />}
+                            render={
+                              <NextLink
+                                href={link.href}
+                                aria-current={isActivePath(link.href) ? 'page' : undefined}
+                              />
+                            }
                           >
                             {link.title}
                           </NavigationMenuLink>

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import Link from '@/components/Link'
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import type { NotionTableCell, NotionTableColumn, NotionTableRow } from '@/lib/notionTable'
@@ -74,13 +75,15 @@ export default function NotionArchive({ apiPath, rowLinkPrefix, variant }: Notio
   const [rows, setRows] = useState<NotionTableRow[]>([])
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(true)
+  const [retryCount, setRetryCount] = useState(0)
 
   useEffect(() => {
+    const controller = new AbortController()
     const load = async () => {
       setIsLoading(true)
       setError(null)
       try {
-        const response = await fetch(apiPath)
+        const response = await fetch(apiPath, { signal: controller.signal })
         const data = (await response.json()) as ApiResponse
         if (!response.ok) {
           setError(data.error || 'Unable to load entries.')
@@ -89,6 +92,7 @@ export default function NotionArchive({ apiPath, rowLinkPrefix, variant }: Notio
         setColumns(data.columns || [])
         setRows(data.rows || [])
       } catch (err) {
+        if (controller.signal.aborted) return
         setError('Network error while loading entries.')
         console.error('Notion archive fetch failed:', err)
       } finally {
@@ -96,7 +100,14 @@ export default function NotionArchive({ apiPath, rowLinkPrefix, variant }: Notio
       }
     }
     load()
-  }, [apiPath])
+    return () => controller.abort()
+  }, [apiPath, retryCount])
+
+  const retry = () => {
+    setIsLoading(true)
+    setError(null)
+    setRetryCount((count) => count + 1)
+  }
 
   if (isLoading)
     return (
@@ -122,6 +133,9 @@ export default function NotionArchive({ apiPath, rowLinkPrefix, variant }: Notio
             <h2>Unable to load entries</h2>
           </CardTitle>
           <CardDescription>{error}</CardDescription>
+          <Button type="button" variant="outline" size="sm" onClick={retry} className="w-fit">
+            Try again
+          </Button>
         </CardHeader>
       </Card>
     )

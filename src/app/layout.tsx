@@ -108,9 +108,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         className="bg-background text-foreground pl-[calc(100vw-100%)] antialiased"
         suppressHydrationWarning={true}
       >
+        <a
+          href="#main-content"
+          className="bg-background text-foreground ring-ring sr-only z-50 rounded-none px-4 py-3 font-medium shadow-md focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:outline-none focus:ring-2"
+        >
+          Skip to content
+        </a>
         <ThemeProviders>
           <Header />
-          <main className="mb-auto">
+          <main id="main-content" tabIndex={-1} className="mb-auto outline-none">
             <ViewTransition default="none" enter="fade-in" exit="fade-out">
               {children}
             </ViewTransition>

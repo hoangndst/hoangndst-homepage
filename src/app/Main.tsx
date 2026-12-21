@@ -1,5 +1,3 @@
-'use client'
-
 import Link from '@/components/Link'
 import Tag from '@/components/Tag'
 import Image from '@/components/Image'
@@ -19,6 +17,7 @@ const MAX_DISPLAY = 4
 
 interface HomeProps {
   posts: PostMeta[]
+  quote: { text: string; author: string }
 }
 
 function PostListItem({ post, index }: { post: PostMeta; index: number }) {
@@ -77,7 +76,7 @@ function PostListItem({ post, index }: { post: PostMeta; index: number }) {
   )
 }
 
-export default function Home({ posts }: HomeProps) {
+export default function Home({ posts, quote }: HomeProps) {
   const filteredPosts = posts.filter((post) => !post.tags?.includes('chocoboba'))
 
   return (
@@ -102,7 +101,7 @@ export default function Home({ posts }: HomeProps) {
                 </Button>
               </div>
             </div>
-            <div className="border-border/70 hidden border-l pl-6 md:block">
+            <div className="border-border/70 mx-auto w-40 md:mx-0 md:w-full md:border-l md:pl-6">
               <Gopher />
             </div>
           </div>
@@ -113,7 +112,7 @@ export default function Home({ posts }: HomeProps) {
             <p className="text-muted-foreground mb-4 font-mono text-[10px] uppercase tracking-[0.16em]">
               A thought worth keeping
             </p>
-            <DevQuotes />
+            <DevQuotes quote={quote} />
           </div>
           <div className="border-border/70 border-t pt-6 md:border-l md:border-t-0 md:pl-8 md:pt-0">
             <p className="text-muted-foreground mb-4 font-mono text-[10px] uppercase tracking-[0.16em]">
@@ -161,14 +160,6 @@ export default function Home({ posts }: HomeProps) {
               </CardContent>
             </Card>
           )}
-
-          {filteredPosts.length > MAX_DISPLAY ? (
-            <div className="flex justify-center pt-6">
-              <Button variant="outline" render={<Link href="/blog" />}>
-                Browse all posts
-              </Button>
-            </div>
-          ) : null}
         </section>
       </div>
     </SectionContainer>

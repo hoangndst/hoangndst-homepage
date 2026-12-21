@@ -14,7 +14,7 @@ export default function NotFound() {
           Sorry we couldn't find this page.
         </p>
         <p className="text-muted-foreground mb-8">
-          But dont worry, you can find plenty of other things on our homepage.
+          But don’t worry. You can find plenty of other things on the homepage.
         </p>
         <Button render={<Link href="/" />}>Back to homepage</Button>
       </div>
