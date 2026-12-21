@@ -271,7 +271,7 @@ export default function AuthorLayout({ children, content }: Props) {
                       Honors Program
                       <br />
                       <a
-                        href="https://uet.vnu.edu.vn"
+                        href="https://en.vnu.edu.vn/"
                         className="hover:text-foreground text-muted-foreground transition-colors"
                         target="_blank"
                         rel="noopener noreferrer"
