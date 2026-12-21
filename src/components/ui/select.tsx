@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 
 import { CaretDownIcon, CaretUpIcon, CheckIcon } from '@phosphor-icons/react'
 
-function Select({ ...props }: SelectPrimitive.Root.Props) {
+function Select({ ...props }: SelectPrimitive.Root.Props<string>) {
   return <SelectPrimitive.Root data-slot="select" {...props} />
 }
 

@@ -205,7 +205,8 @@ const Documents = () => {
               <TableRow>
                 <TableHead className="w-10">
                   <Checkbox
-                    checked={areAllOnPageSelected || (hasAnyOnPageSelected && 'indeterminate')}
+                    checked={areAllOnPageSelected}
+                    indeterminate={hasAnyOnPageSelected && !areAllOnPageSelected}
                     onCheckedChange={toggleSelectAllOnPage}
                     aria-label="Select all documents on current page"
                   />
