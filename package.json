@@ -27,7 +27,7 @@
     "@notionhq/client": "^5.14.0",
     "@phosphor-icons/react": "^2.1.10",
     "@react-three/drei": "^10.1.2",
-    "@react-three/fiber": "^9.1.2",
+    "@react-three/fiber": "^9.8.2",
     "@shadcn/react": "^0.2.1",
     "@tailwindcss/postcss": "^4.3.3",
     "@tanstack/react-table": "^8.21.3",
