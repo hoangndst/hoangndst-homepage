@@ -82,27 +82,27 @@ export default function Home({ posts, quote }: HomeProps) {
   return (
     <SectionContainer>
       <div className="mx-auto w-full sm:max-w-[768px]">
-        <section className="py-10 sm:py-14" aria-labelledby="home-intro">
-          <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_12rem]">
+        <section className="py-6 sm:py-14" aria-labelledby="home-intro">
+          <div className="grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-3 sm:grid-cols-[minmax(0,1fr)_10rem] sm:gap-6 md:grid-cols-[minmax(0,1fr)_12rem] md:gap-8">
             <div>
               <h1
                 id="home-intro"
-                className="font-heading max-w-xl text-balance text-4xl font-semibold leading-[1.05] tracking-tight sm:text-5xl"
+                className="font-heading max-w-xl text-balance text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl"
               >
                 Building software for the real world.
               </h1>
-              <p className="text-muted-foreground mt-5 max-w-xl text-pretty text-base leading-7 sm:text-lg">
+              <p className="text-muted-foreground mt-4 max-w-xl text-pretty text-base leading-7 sm:mt-5 sm:text-lg">
                 Notes from building tech stuff.
               </p>
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
                 <Button render={<Link href="/blog" />}>Read the blog</Button>
                 <Button variant="outline" render={<Link href="/about" />}>
                   About
                 </Button>
               </div>
             </div>
-            <div className="mx-auto w-40 md:mx-0 md:w-full">
-              <Gopher />
+            <div className="mx-auto w-20 sm:mx-0 sm:w-full">
+              <Gopher className="h-36 sm:h-44 md:h-48" />
             </div>
           </div>
         </section>
