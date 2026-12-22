@@ -61,7 +61,13 @@ function SheetContent({
         {children}
         {showCloseButton && (
           <SheetPrimitive.Close
-            render={<Button variant="ghost" className="absolute right-3 top-3" size="icon-sm" />}
+            render={
+              <Button
+                variant="ghost"
+                className="absolute end-6 top-6 min-h-11 min-w-11"
+                size="icon-sm"
+              />
+            }
           >
             <XIcon />
             <span className="sr-only">Close</span>

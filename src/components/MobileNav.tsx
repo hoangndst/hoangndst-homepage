@@ -41,7 +41,7 @@ const MobileNav = () => {
           <SheetTitle>Navigation</SheetTitle>
           <SheetDescription>Browse all pages from the mobile menu.</SheetDescription>
         </SheetHeader>
-        <nav className="mt-8 flex flex-col gap-2 px-4 pb-6">
+        <nav className="mt-20 flex flex-col gap-2 px-4 pb-6">
           {headerNavLinks.map((link) => (
             <Button
               key={link.title}

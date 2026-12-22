@@ -53,9 +53,10 @@ const Header = () => {
                 <Image
                   src="/static/images/logo.png"
                   alt=""
-                  width={24}
-                  height={24}
-                  className="size-6"
+                  width={32}
+                  height={28}
+                  className="h-7 w-8 object-contain"
+                  unoptimized
                 />
               </div>
               {typeof siteMetadata.headerTitle === 'string' ? (
