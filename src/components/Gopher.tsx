@@ -52,8 +52,7 @@ export default function Gopher({ className }: { className?: string }) {
       ref={containerRef}
       className={cn(
         'relative w-full overflow-hidden',
-        'h-[min(22rem,calc(100svh-22rem))] sm:h-[min(26rem,calc(100svh-26rem))] md:h-[min(28rem,calc(100svh-27rem))]',
-        'bg-[radial-gradient(circle_at_50%_42%,#dce3d6_0%,#c5cdc1_58%,#9ea89b_100%)]',
+        'h-[min(22rem,calc(100svh-20rem))] sm:h-[min(24rem,calc(100svh-22rem))] md:h-[22rem]',
         className
       )}
       aria-label="Clay Go gopher mainframe diorama. Drag to orbit. Scroll or pinch to zoom in."

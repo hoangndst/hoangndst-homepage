@@ -5,7 +5,6 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import {
   ACESFilmicToneMapping,
-  CanvasTexture,
   Group,
   Material,
   Mesh,
@@ -13,7 +12,6 @@ import {
   Object3D,
   PCFSoftShadowMap,
   PointLight,
-  SRGBColorSpace,
 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 
@@ -35,23 +33,6 @@ const fittedDistanceFor = (aspect: number) => {
 }
 
 const CLOSEST_DISTANCE = 4
-
-const createFloorVignette = () => {
-  const canvas = document.createElement('canvas')
-  canvas.width = 512
-  canvas.height = 512
-  const context = canvas.getContext('2d')
-  if (!context) return null
-  const gradient = context.createRadialGradient(256, 256, 40, 256, 256, 250)
-  gradient.addColorStop(0, 'rgba(222, 228, 214, 0.55)')
-  gradient.addColorStop(0.55, 'rgba(182, 191, 177, 0.25)')
-  gradient.addColorStop(1, 'rgba(148, 158, 144, 0.0)')
-  context.fillStyle = gradient
-  context.fillRect(0, 0, 512, 512)
-  const texture = new CanvasTexture(canvas)
-  texture.colorSpace = SRGBColorSpace
-  return texture
-}
 
 type SceneParts = {
   root: Group
@@ -348,23 +329,6 @@ function SceneControls({ autoOrbit }: { autoOrbit: boolean }) {
   )
 }
 
-function FloorVignette() {
-  const texture = useMemo(() => createFloorVignette(), [])
-
-  useEffect(() => {
-    return () => texture?.dispose()
-  }, [texture])
-
-  if (!texture) return null
-
-  return (
-    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.005, 0]}>
-      <planeGeometry args={[16, 12]} />
-      <meshBasicMaterial map={texture} transparent depthWrite={false} />
-    </mesh>
-  )
-}
-
 export default function GopherScene({ autoOrbit }: { autoOrbit: boolean }) {
   const [animate, setAnimate] = useState(false)
 
@@ -385,6 +349,7 @@ export default function GopherScene({ autoOrbit }: { autoOrbit: boolean }) {
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
       onCreated={({ gl }) => {
+        gl.setClearColor(0x000000, 0)
         gl.toneMapping = ACESFilmicToneMapping
         gl.toneMappingExposure = 1.06
         gl.shadowMap.type = PCFSoftShadowMap
@@ -413,7 +378,6 @@ export default function GopherScene({ autoOrbit }: { autoOrbit: boolean }) {
         <planeGeometry args={[36, 36]} />
         <shadowMaterial transparent opacity={0.16} />
       </mesh>
-      <FloorVignette />
       <Suspense fallback={null}>
         <MainframeModel animate={animate} />
       </Suspense>
