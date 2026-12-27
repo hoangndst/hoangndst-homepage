@@ -57,7 +57,7 @@ function PostListItem({ post, index }: { post: PostMeta; index: number }) {
             ))}
           </div>
         </div>
-        <div className="hidden overflow-hidden sm:block">
+        <div className="order-last overflow-hidden sm:order-none">
           {coverImage ? (
             <Image
               alt=""

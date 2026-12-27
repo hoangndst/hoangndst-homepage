@@ -1,4 +1,5 @@
 import SectionContainer from '@/components/SectionContainer'
+import { PageBreadcrumbs, PageHeader } from '@/components/PageHeader'
 import NotionArchive from '@/components/NotionArchive'
 import { sortNotionRowsByDate } from '@/lib/notionArchive'
 import { getNotionDatabaseTable } from '@/lib/notionTable'
@@ -41,7 +42,7 @@ export default async function NotesPage() {
   return (
     <SectionContainer>
       <div className="mx-auto w-full sm:max-w-[768px]">
-        <div className="pb-8 pt-6">
+        <PageBreadcrumbs>
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -53,19 +54,12 @@ export default async function NotesPage() {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-        </div>
-        <header className="pb-6">
-          <p className="text-muted-foreground mb-3 font-mono text-xs uppercase tracking-[0.18em]">
-            Research library
-          </p>
-          <h1 className="font-heading text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            Notes
-          </h1>
-          <p className="text-muted-foreground mt-4 max-w-2xl text-pretty text-base leading-7">
-            Technical references and working notes on systems, infrastructure, and ideas in
-            progress.
-          </p>
-        </header>
+        </PageBreadcrumbs>
+        <PageHeader
+          eyebrow="Research library"
+          title="Notes"
+          description="Technical references and working notes on systems, infrastructure, and ideas in progress."
+        />
         <NotionArchive
           columns={columns}
           rows={rows}

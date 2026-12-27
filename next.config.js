@@ -5,11 +5,20 @@ const withBundleAnalyzer = require('@next/bundle-analyzer')({
   enabled: process.env.ANALYZE === 'false',
 })
 const remarkGithubAlertPluginPath = path.join(process.cwd(), 'src/lib/mdx/remark-github-alert.mjs')
+const remarkCodeMetaPluginPath = path.join(process.cwd(), 'src/lib/mdx/remark-code-meta.mjs')
+const remarkMermaidPluginPath = path.join(process.cwd(), 'src/lib/mdx/remark-mermaid.mjs')
 
 const withMDX = createMDX({
   extension: /\.(md|mdx)$/,
   options: {
-    remarkPlugins: ['remark-frontmatter', 'remark-gfm', 'remark-math', remarkGithubAlertPluginPath],
+    remarkPlugins: [
+      'remark-frontmatter',
+      'remark-gfm',
+      'remark-math',
+      remarkGithubAlertPluginPath,
+      remarkCodeMetaPluginPath,
+      remarkMermaidPluginPath,
+    ],
     rehypePlugins: [
       'rehype-slug',
       ['rehype-autolink-headings', { behavior: 'prepend' }],

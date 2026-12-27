@@ -118,8 +118,8 @@ export default function NotionArchive({
 
           return (
             <li key={row.pageId}>
-              <div className="grid gap-4 py-6 md:grid-cols-[2rem_minmax(0,1fr)] md:items-center">
-                <span className="text-muted-foreground hidden font-mono text-xs md:block">
+              <div className="grid gap-4 py-6 md:grid-cols-[2rem_minmax(0,1fr)] md:items-start">
+                <span className="text-muted-foreground font-mono text-xs">
                   {String(index + 1).padStart(2, '0')}
                 </span>
                 <div className="min-w-0">

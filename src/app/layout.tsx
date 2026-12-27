@@ -1,4 +1,5 @@
 import '@/css/tailwind.css'
+import 'katex/dist/katex.css'
 import 'remark-github-blockquote-alert/alert.css'
 
 import { Inter, Geist_Mono } from 'next/font/google'

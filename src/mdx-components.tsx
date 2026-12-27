@@ -23,7 +23,7 @@ const TOCInline = ({ toc, indentDepth = false }: { toc?: TocItem[]; indentDepth?
   if (!toc?.length) return null
 
   return (
-    <ul className="bg-card border-border my-4 flex flex-col gap-1 rounded-lg border p-4">
+    <ul className="bg-card border-border my-4 flex flex-col gap-1 rounded-none border p-4">
       {toc.map((heading) => (
         <li
           key={heading.url}
@@ -42,9 +42,11 @@ const TOCInline = ({ toc, indentDepth = false }: { toc?: TocItem[]; indentDepth?
 }
 
 const MDXTable = ({ children, ...props }: ComponentProps<'table'>) => (
-  <Table className="[&_td]:whitespace-normal [&_th]:whitespace-normal" {...props}>
-    {children}
-  </Table>
+  <div className="typeset-scroll">
+    <Table className="[&_td]:whitespace-normal [&_th]:whitespace-normal" {...props}>
+      {children}
+    </Table>
+  </div>
 )
 
 const MDXImage = ({ alt, ...props }: ComponentProps<'img'>) => (
@@ -83,7 +85,7 @@ const BlogNewsletterForm = ({
     <form
       action="/api/newsletter"
       method="post"
-      className="bg-card border-border my-8 flex flex-col gap-3 rounded-lg border p-4"
+      className="bg-card border-border my-8 flex flex-col gap-3 rounded-none border p-4"
     >
       <p className="m-0 text-sm font-medium">{title}</p>
       <div className="flex flex-col gap-2 sm:flex-row">

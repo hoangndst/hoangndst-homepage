@@ -4,6 +4,7 @@ import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/ssr'
 import GithubCalendar from '@/components/Github'
 import Image from '@/components/Image'
 import Link from '@/components/Link'
+import { PageBreadcrumbs, PageHeader } from '@/components/PageHeader'
 import PostCoverPlaceholder from '@/components/PostCoverPlaceholder'
 import SectionContainer from '@/components/SectionContainer'
 import { Badge } from '@/components/ui/badge'
@@ -44,7 +45,7 @@ function ProjectThumbnail({
     <Image
       alt={`${title} project preview`}
       src={imgSrc}
-      className="aspect-video w-full object-cover object-center outline outline-1 outline-black/10 dark:outline-white/10"
+      className="aspect-video w-full object-cover object-center outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
       width={featured ? 960 : 640}
       height={featured ? 540 : 360}
       sizes={featured ? '(min-width: 768px) 440px, 100vw' : '(min-width: 768px) 192px, 100vw'}
@@ -68,6 +69,7 @@ function ProjectActions({ title, href }: { title: string; href?: string }) {
     <Button
       variant="outline"
       size="xs"
+      className="mt-4"
       render={<Link href={href} target="_blank" aria-label={`View project: ${title}`} />}
     >
       View project
@@ -114,35 +116,28 @@ export default function Projects() {
   return (
     <SectionContainer>
       <div className="mx-auto w-full sm:max-w-[768px]">
-        <Breadcrumb className="pt-6">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Projects</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <PageBreadcrumbs>
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Projects</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </PageBreadcrumbs>
 
-        <header className="border-border/70 border-b pb-8 pt-10">
-          <p className="text-muted-foreground mb-3 font-mono text-xs uppercase tracking-[0.18em]">
-            Selected work
-          </p>
-          <h1 className="font-heading text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            Projects
-          </h1>
-          <p className="text-muted-foreground mt-4 max-w-2xl text-pretty text-base leading-7">
-            Software engineering, cloud infrastructure, AI, and notes from building things.
-          </p>
-        </header>
+        <PageHeader
+          eyebrow="Selected work"
+          title="Projects"
+          description="Software engineering, cloud infrastructure, AI, and notes from building things."
+        />
 
         {featuredProject ? (
           <section aria-label="Featured project" className="pt-8">
-            <div className="mb-4 flex justify-end">
-              <span className="text-muted-foreground font-mono text-xs">01</span>
-            </div>
             <Card className="py-0">
               <div className="grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
                 <div className="border-border/70 border-b md:border-b-0 md:border-r">
@@ -201,50 +196,42 @@ export default function Projects() {
           </div>
 
           {otherProjects.length > 0 ? (
-            <ul className="flex flex-col gap-4">
+            <ul className="border-border/70 divide-border/70 divide-y border-y">
               {otherProjects.map((project, index) => {
                 const title = project.title.trim()
 
                 return (
                   <li key={title}>
-                    <Card>
-                      <div className="grid gap-4 md:grid-cols-[2rem_minmax(0,1fr)_12rem] md:items-center">
-                        <span className="text-muted-foreground hidden px-4 font-mono text-xs md:block">
-                          {String(index + 2).padStart(2, '0')}
-                        </span>
-                        <CardHeader className="gap-2 md:px-0">
-                          <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="font-heading text-balance text-base font-semibold tracking-tight">
-                              {project.href ? (
-                                <Link
-                                  href={project.href}
-                                  className="hover:text-primary transition-colors"
-                                >
-                                  {title}
-                                </Link>
-                              ) : (
-                                title
-                              )}
-                            </h3>
-                            <ProjectWriteUp href={project.blogHref} />
-                            {isGithubUrl(project.href) ? <GithubBadge /> : null}
-                          </div>
-                          <CardDescription className="text-pretty text-sm leading-6">
-                            {project.description}
-                          </CardDescription>
-                          <div className="pt-1">
-                            <ProjectActions title={title} href={project.href} />
-                          </div>
-                        </CardHeader>
-                        <div className="px-4 pb-4 md:px-0 md:pb-0 md:pr-4">
-                          <ProjectThumbnail
-                            title={title}
-                            imgSrc={project.imgSrc}
-                            href={project.href}
-                          />
+                    <article className="grid gap-5 py-6 md:grid-cols-[2rem_minmax(0,1fr)_12rem] md:items-center">
+                      <span className="text-muted-foreground font-mono text-xs">
+                        {String(index + 2).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-heading text-balance text-lg font-semibold tracking-tight sm:text-xl">
+                            {project.href ? (
+                              <Link
+                                href={project.href}
+                                className="text-foreground hover:text-primary transition-colors"
+                              >
+                                {title}
+                              </Link>
+                            ) : (
+                              title
+                            )}
+                          </h3>
+                          <ProjectWriteUp href={project.blogHref} />
+                          {isGithubUrl(project.href) ? <GithubBadge /> : null}
                         </div>
+                        <p className="text-muted-foreground mt-2 max-w-2xl text-pretty text-sm leading-6">
+                          {project.description}
+                        </p>
+                        <ProjectActions title={title} href={project.href} />
                       </div>
-                    </Card>
+                      <div className="order-last md:order-none">
+                        <ProjectThumbnail title={title} imgSrc={project.imgSrc} href={project.href} />
+                      </div>
+                    </article>
                   </li>
                 )
               })}
@@ -271,13 +258,14 @@ export default function Projects() {
                 A small record of the work between releases.
               </p>
             </div>
-            <Link
-              href="https://github.com/hoangndst"
-              target="_blank"
-              className="text-muted-foreground hover:text-foreground text-xs"
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              render={<Link href="https://github.com/hoangndst" target="_blank" />}
             >
               @hoangndst
-            </Link>
+            </Button>
           </div>
           <GithubCalendar username="hoangndst" />
         </section>

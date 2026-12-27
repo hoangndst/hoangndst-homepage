@@ -6,6 +6,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import Youtube from '@/components/Youtube'
+import { Mermaid } from '@/components/Mermaid'
+import { HighlightedCode } from '@/components/content/HighlightedCode'
+import { MathMarkup } from '@/components/content/MathMarkup'
+import { splitMath } from '@/lib/math'
 import type { NoteBlock, NotionNotePayload, NoteTextSpan } from '@/lib/notion'
 
 const textClassByAnnotation = (span: NoteTextSpan) => {
@@ -14,17 +18,25 @@ const textClassByAnnotation = (span: NoteTextSpan) => {
   if (span.annotations.italic) classes.push('italic')
   if (span.annotations.strikethrough) classes.push('line-through')
   if (span.annotations.underline) classes.push('underline')
-  if (span.annotations.code) classes.push('bg-muted px-1.5 py-0.5 font-mono text-[0.9em]')
-  if (span.annotations.color.includes('red')) classes.push('text-foreground')
-  if (span.annotations.color.includes('orange')) classes.push('text-foreground')
-  if (span.annotations.color.includes('yellow')) classes.push('text-foreground')
-  if (span.annotations.color.includes('green')) classes.push('text-foreground')
-  if (span.annotations.color.includes('blue')) classes.push('text-foreground')
-  if (span.annotations.color.includes('purple')) classes.push('text-foreground')
-  if (span.annotations.color.includes('pink')) classes.push('text-foreground')
   if (span.annotations.color.includes('gray') || span.annotations.color.includes('brown'))
     classes.push('text-muted-foreground')
   return classes.join(' ')
+}
+
+const renderSpanContent = (span: NoteTextSpan) => {
+  if (span.math) return <MathMarkup expression={span.text} />
+  if (span.annotations.code) return <code>{span.text}</code>
+
+  const parts = splitMath(span.text)
+  if (parts.length === 1 && parts[0].type === 'text') return span.text
+
+  return parts.map((part, index) =>
+    part.type === 'math' ? (
+      <MathMarkup key={`${part.value}-${index}`} expression={part.value} display={part.display} />
+    ) : (
+      <span key={`${part.value}-${index}`}>{part.value}</span>
+    )
+  )
 }
 
 const RichText = ({ spans }: { spans: NoteTextSpan[] }) => {
@@ -38,17 +50,19 @@ const RichText = ({ spans }: { spans: NoteTextSpan[] }) => {
             href={span.href}
             className={`text-foreground break-all [overflow-wrap:anywhere] hover:underline ${textClassByAnnotation(span)}`}
           >
-            {span.text}
+            {renderSpanContent(span)}
           </Link>
         ) : (
           <span key={`${span.text}-${index}`} className={textClassByAnnotation(span)}>
-            {span.text}
+            {renderSpanContent(span)}
           </span>
         )
       )}
     </>
   )
 }
+
+const blockPlainText = (block: NoteBlock) => block.richText.map((span) => span.text).join('')
 
 const formatDate = (value: string) => {
   const date = new Date(value)
@@ -117,39 +131,37 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
   switch (block.type) {
     case 'heading_1':
       return (
-        <h2 className="text-foreground font-heading mt-10 text-balance text-2xl font-semibold tracking-tight">
+        <h2>
           <RichText spans={block.richText} />
         </h2>
       )
     case 'heading_2':
       return (
-        <h3 className="text-foreground font-heading mt-8 text-balance text-xl font-semibold tracking-tight">
+        <h3>
           <RichText spans={block.richText} />
         </h3>
       )
     case 'heading_3':
       return (
-        <h4 className="text-foreground font-heading mt-6 text-balance text-lg font-semibold">
+        <h4>
           <RichText spans={block.richText} />
         </h4>
       )
     case 'quote':
       return (
-        <blockquote className="text-foreground border-border my-6 border-l-2 pl-5 text-lg leading-8">
+        <blockquote>
           <RichText spans={block.richText} />
         </blockquote>
       )
-    case 'code':
-      return (
-        <pre className="bg-muted text-foreground border-border my-4 overflow-x-auto border p-4 text-sm">
-          <code>
-            <RichText spans={block.richText} />
-          </code>
-        </pre>
-      )
+    case 'code': {
+      const code = blockPlainText(block)
+      const language = (block.language || '').split(':')[0].trim().toLowerCase()
+      if (language === 'mermaid') return <Mermaid chart={code} />
+      return <HighlightedCode code={code} language={block.language} />
+    }
     case 'to_do':
       return (
-        <div className="text-muted-foreground flex items-start gap-2 leading-7">
+        <div className="not-typeset flex items-start gap-2">
           <Checkbox
             checked={Boolean(block.checked)}
             disabled
@@ -163,21 +175,24 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
       )
     case 'callout':
       return (
-        <div className="text-foreground bg-muted/50 border-border my-6 flex items-start gap-3 border-l-2 px-4 py-3">
+        <aside
+          className="bg-muted/50 border-foreground flex items-start gap-3 border-l-2 px-4 py-3"
+          role="note"
+        >
           <span aria-hidden="true">{block.icon?.value || '💡'}</span>
           <div>
             <RichText spans={block.richText} />
           </div>
-        </div>
+        </aside>
       )
     case 'toggle':
       return (
-        <details className="border-border border px-3 py-2">
-          <summary className="text-foreground cursor-pointer font-medium">
+        <details>
+          <summary>
             <RichText spans={block.richText} />
           </summary>
           {block.children && block.children.length > 0 && (
-            <div className="mt-2 flex flex-col gap-3">
+            <div>
               {block.children.map((child) => (
                 <BlockRenderer key={child.id} block={child} />
               ))}
@@ -186,10 +201,10 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
         </details>
       )
     case 'divider':
-      return <hr className="border-border my-4" />
+      return <hr />
     case 'image':
       return (
-        <figure className="my-4">
+        <figure>
           {block.imageUrl ? (
             <Image
               src={block.imageUrl}
@@ -197,11 +212,11 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
               width={1200}
               height={800}
               sizes="(min-width: 768px) 720px, 100vw"
-              className="h-auto w-full outline outline-black/10 dark:outline-white/10"
+              className="h-auto w-full"
             />
           ) : null}
           {block.imageCaption && block.imageCaption.length > 0 ? (
-            <figcaption className="text-muted-foreground mt-2 text-sm">
+            <figcaption>
               <RichText spans={block.imageCaption} />
             </figcaption>
           ) : null}
@@ -212,7 +227,7 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
         const youtubeUrl = extractYoutubeUrlFromBlock(block)
         if (youtubeUrl) {
           return (
-            <div className="my-4 overflow-hidden">
+            <div className="not-typeset overflow-hidden">
               <Youtube idOrUrl={youtubeUrl} className="h-full w-full" />
             </div>
           )
@@ -233,7 +248,7 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
         const youtubeUrl = extractYoutubeUrlFromBlock(block)
         if (youtubeUrl) {
           return (
-            <div className="my-4 overflow-hidden">
+            <div className="not-typeset overflow-hidden">
               <Youtube idOrUrl={youtubeUrl} className="h-full w-full" />
             </div>
           )
@@ -254,14 +269,14 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
         const youtubeUrl = extractYoutubeUrlFromBlock(block)
         if (youtubeUrl) {
           return (
-            <div className="my-4 overflow-hidden">
+            <div className="not-typeset overflow-hidden">
               <Youtube idOrUrl={youtubeUrl} className="h-full w-full" />
             </div>
           )
         }
       }
       return block.url ? (
-        <div className="my-4 overflow-hidden">
+        <div className="not-typeset overflow-hidden">
           <iframe
             src={block.url}
             className="h-[420px] w-full"
@@ -273,7 +288,7 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
     case 'video': {
       const youtubeUrl = extractYoutubeUrlFromBlock(block)
       return block.url ? (
-        <div className="my-4 overflow-hidden">
+        <div className="not-typeset overflow-hidden">
           {youtubeUrl ? (
             <Youtube idOrUrl={youtubeUrl} className="h-full w-full" />
           ) : (
@@ -286,7 +301,7 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
     }
     case 'audio':
       return block.url ? (
-        <audio controls src={block.url} className="my-4 w-full">
+        <audio controls src={block.url} className="w-full">
           <track kind="captions" />
         </audio>
       ) : null
@@ -303,22 +318,18 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
       ) : null
     case 'pdf':
       return block.url ? (
-        <div className="my-4 overflow-hidden">
+        <div className="not-typeset overflow-hidden">
           <iframe src={block.url} className="h-[620px] w-full" loading="lazy" title="PDF preview" />
         </div>
       ) : null
     case 'equation':
-      return (
-        <pre className="bg-muted border-border my-4 overflow-x-auto border p-3 text-sm">
-          {block.equation || block.richText.map((s) => s.text).join('')}
-        </pre>
-      )
+      return <MathMarkup expression={block.equation || blockPlainText(block)} display />
     case 'bulleted_list_item':
       return (
-        <li className="text-muted-foreground leading-7">
+        <li>
           <RichText spans={block.richText} />
           {block.children && block.children.length > 0 && (
-            <ul className="ml-5 flex list-disc flex-col gap-1 pt-1">
+            <ul>
               {block.children.map((child) => (
                 <BlockRenderer key={child.id} block={child} />
               ))}
@@ -328,10 +339,10 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
       )
     case 'numbered_list_item':
       return (
-        <li className="text-muted-foreground leading-7">
+        <li>
           <RichText spans={block.richText} />
           {block.children && block.children.length > 0 && (
-            <ol className="ml-5 flex list-decimal flex-col gap-1 pt-1">
+            <ol>
               {block.children.map((child) => (
                 <BlockRenderer key={child.id} block={child} />
               ))}
@@ -344,14 +355,14 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
         const youtubeUrl = extractYoutubeUrlFromBlock(block)
         if (youtubeUrl) {
           return (
-            <div className="my-4 overflow-hidden">
+            <div className="not-typeset overflow-hidden">
               <Youtube idOrUrl={youtubeUrl} className="h-full w-full" />
             </div>
           )
         }
       }
       return (
-        <p className="text-foreground leading-7">
+        <p>
           <RichText spans={block.richText} />
         </p>
       )
@@ -410,7 +421,7 @@ const renderBlocks = (blocks: NoteBlock[]) => {
       while (index < visibleBlocks.length && visibleBlocks[index].type === 'bulleted_list_item')
         listItems.push(visibleBlocks[index++])
       elements.push(
-        <ul key={`bullet-${listItems[0].id}`} className="ml-5 flex list-disc flex-col gap-1">
+        <ul key={`bullet-${listItems[0].id}`}>
           {listItems.map((item) => (
             <BlockRenderer key={item.id} block={item} />
           ))}
@@ -423,7 +434,7 @@ const renderBlocks = (blocks: NoteBlock[]) => {
       while (index < visibleBlocks.length && visibleBlocks[index].type === 'numbered_list_item')
         listItems.push(visibleBlocks[index++])
       elements.push(
-        <ol key={`number-${listItems[0].id}`} className="ml-5 flex list-decimal flex-col gap-1">
+        <ol key={`number-${listItems[0].id}`}>
           {listItems.map((item) => (
             <BlockRenderer key={item.id} block={item} />
           ))}
@@ -512,9 +523,7 @@ export default function NoteContent({ note, kind }: NoteContentProps) {
           </CardDescription>
         </CardHeader>
         <CardContent className="p-5 sm:p-6">
-          <div className="typeset typeset-docs flex flex-col gap-3 [&>*:first-child]:mt-0">
-            {renderBlocks(note.blocks)}
-          </div>
+          <div className="typeset typeset-docs">{renderBlocks(note.blocks)}</div>
         </CardContent>
       </Card>
     </article>

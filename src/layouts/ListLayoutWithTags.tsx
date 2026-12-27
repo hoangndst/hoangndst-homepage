@@ -7,6 +7,7 @@ import { MagnifyingGlassIcon } from '@phosphor-icons/react'
 import Image from '@/components/Image'
 import Link from '@/components/Link'
 import PostCoverPlaceholder from '@/components/PostCoverPlaceholder'
+import { PageBreadcrumbs, PageHeader } from '@/components/PageHeader'
 import Tag from '@/components/Tag'
 import siteMetadata from '@/data/siteMetadata'
 import type { PostMeta } from '@/lib/content'
@@ -148,7 +149,7 @@ function PostRow({ post, index }: { post: PostMeta; index: number }) {
         </div>
         <Link
           href={`/${path}`}
-          className="group hidden overflow-hidden md:block"
+          className="group order-last overflow-hidden md:order-none"
           aria-label={`Read ${title}`}
         >
           {images?.[0] ? (
@@ -194,7 +195,7 @@ export default function ListLayoutWithTags({
 
   return (
     <div className="mx-auto w-full sm:max-w-[768px]">
-      <div className="pb-8 pt-6">
+      <PageBreadcrumbs>
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -218,18 +219,9 @@ export default function ListLayoutWithTags({
             )}
           </BreadcrumbList>
         </Breadcrumb>
-      </div>
+      </PageBreadcrumbs>
 
-      <header className="pb-6">
-        <p className="text-muted-foreground mb-3 font-mono text-xs uppercase tracking-[0.18em]">
-          {isTagPage ? 'Topic' : 'Writing'}
-        </p>
-        <h1 className="font-heading text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-          {title}
-        </h1>
-        <p className="text-muted-foreground mt-4 max-w-2xl text-pretty text-base leading-7">
-          {pageDescription}
-        </p>
+      <PageHeader eyebrow={isTagPage ? 'Topic' : 'Writing'} title={title} description={pageDescription}>
         <div className="mt-5 flex items-center gap-3">
           <div className="relative min-w-0 flex-1 sm:max-w-sm">
             <label htmlFor="search-articles" className="sr-only">
@@ -257,7 +249,7 @@ export default function ListLayoutWithTags({
             Browse tags
           </Button>
         </div>
-      </header>
+      </PageHeader>
 
       <div className="pt-4">
         {filteredPosts.length > 0 ? (

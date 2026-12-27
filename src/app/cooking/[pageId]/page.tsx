@@ -1,4 +1,5 @@
 import SectionContainer from '@/components/SectionContainer'
+import { PageBreadcrumbs } from '@/components/PageHeader'
 import NoteContent, { NoteLoadError } from '@/components/NoteContent'
 import { getNotionCookingNoteByPageId } from '@/lib/notion'
 import { genPageMetadata } from 'app/seo'
@@ -43,7 +44,7 @@ export default async function CookingDetailPage({ params }: PageProps) {
   return (
     <SectionContainer>
       <div className="mx-auto w-full sm:max-w-[768px]">
-        <div className="pb-8 pt-6">
+        <PageBreadcrumbs>
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -59,7 +60,7 @@ export default async function CookingDetailPage({ params }: PageProps) {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-        </div>
+        </PageBreadcrumbs>
         <div className="py-1">
           {note ? (
             <NoteContent note={note} kind="dish" />

@@ -29,7 +29,7 @@ export default function CalEmbed() {
           <div
             role="status"
             aria-label="Loading calendar"
-            className="border-border/70 absolute inset-0 border p-6"
+            className="absolute inset-0 p-6"
           >
             <Skeleton className="h-8 w-48" />
             <Skeleton className="mt-6 h-[520px] w-full" />
@@ -37,7 +37,7 @@ export default function CalEmbed() {
         )}
         <div
           id="my-cal-inline-30min"
-          className="border-border/70 bg-background min-h-[700px] w-full border"
+          className="bg-background min-h-[700px] w-full"
         />
       </div>
       <Script id="cal-inline-30min" strategy="afterInteractive">

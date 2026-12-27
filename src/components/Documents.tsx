@@ -2,7 +2,7 @@
 
 import { Doc } from '@/data/documentsData'
 import { useEffect, useState } from 'react'
-import { EnvelopeSimpleIcon, FileTextIcon, ArrowsClockwiseIcon } from '@phosphor-icons/react'
+import { FileTextIcon, ArrowsClockwiseIcon } from '@phosphor-icons/react'
 import Link from './Link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -137,12 +137,8 @@ const Documents = () => {
   const endIdx = Math.min(currentPage * rowsPerPage, totalDocs)
 
   return (
-    <div className="bg-card w-full p-2 sm:p-4" style={{ minHeight: MIN_CONTAINER_HEIGHT }}>
-      <div className="mb-4 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-xl font-bold tracking-tight">
-          <EnvelopeSimpleIcon className="text-muted-foreground" aria-hidden="true" />
-          hoangndst
-        </div>
+    <div className="w-full" style={{ minHeight: MIN_CONTAINER_HEIGHT }}>
+      <div className="mb-4 flex items-center justify-end">
         <Button
           type="button"
           variant="outline"

@@ -10,7 +10,13 @@ export function Mermaid({ chart }: { chart: string }) {
     setMounted(true)
   }, [])
 
-  if (!mounted) return null
+  if (!mounted) {
+    return (
+      <pre className="mermaid">
+        <code>{chart}</code>
+      </pre>
+    )
+  }
   return <MermaidContent chart={chart} />
 }
 
@@ -49,7 +55,7 @@ function MermaidContent({ chart }: { chart: string }) {
       ref={(container) => {
         if (container) bindFunctions?.(container)
       }}
-      className="my-6 flex justify-center overflow-x-auto"
+      className="mermaid flex justify-center overflow-x-auto"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
   )
