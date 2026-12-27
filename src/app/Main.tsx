@@ -82,9 +82,9 @@ export default function Home({ posts, quote }: HomeProps) {
   return (
     <SectionContainer>
       <div className="mx-auto w-full sm:max-w-[768px]">
-        <section className="py-6 sm:py-14" aria-labelledby="home-intro">
-          <div className="grid items-center gap-6 md:grid-cols-[minmax(0,1fr)_minmax(16rem,1.15fr)] md:gap-8">
-            <div>
+        <section className="py-6 sm:py-10 lg:py-14" aria-labelledby="home-intro">
+          <div className="grid items-center gap-5 lg:grid-cols-[minmax(0,0.92fr)_minmax(18rem,1.08fr)] lg:gap-8">
+            <div className="min-w-0">
               <h1
                 id="home-intro"
                 className="font-heading max-w-xl text-balance text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl"

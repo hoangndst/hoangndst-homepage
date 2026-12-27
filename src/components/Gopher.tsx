@@ -15,16 +15,7 @@ const GopherScene = dynamic(() => import('./GopherScene'), {
 export default function Gopher({ className }: { className?: string }) {
   const containerRef = useRef<HTMLDivElement>(null)
   const [isVisible, setIsVisible] = useState(false)
-  const [autoOrbit, setAutoOrbit] = useState(false)
-
-  useEffect(() => {
-    const motionPreference = window.matchMedia('(prefers-reduced-motion: no-preference)')
-    const updateOrbitPreference = () => setAutoOrbit(motionPreference.matches)
-
-    updateOrbitPreference()
-    motionPreference.addEventListener('change', updateOrbitPreference)
-    return () => motionPreference.removeEventListener('change', updateOrbitPreference)
-  }, [])
+  const [orbiting, setOrbiting] = useState(false)
 
   useEffect(() => {
     const container = containerRef.current
@@ -51,27 +42,23 @@ export default function Gopher({ className }: { className?: string }) {
     <div
       ref={containerRef}
       className={cn(
-        'relative w-full overflow-hidden',
-        'h-[min(22rem,calc(100svh-20rem))] sm:h-[min(24rem,calc(100svh-22rem))] md:h-[22rem]',
+        'relative mx-auto aspect-[4/3] w-full max-w-[32rem] overflow-hidden lg:max-w-none',
         className
       )}
-      aria-label="Clay Go gopher mainframe diorama. Drag to orbit. Scroll or pinch to zoom in."
+      aria-label="Clay Go gopher mainframe diorama. Drag to orbit."
     >
-      {isVisible ? <GopherScene autoOrbit={autoOrbit} /> : <Skeleton className="h-full w-full" />}
-      <div className="absolute right-3 bottom-3 z-10">
+      {isVisible ? <GopherScene orbiting={orbiting} /> : <Skeleton className="h-full w-full" />}
+      <div className="absolute right-2 bottom-2 z-10 sm:right-3 sm:bottom-3">
         <Button
           type="button"
           variant="secondary"
-          size="sm"
-          aria-pressed={autoOrbit}
-          onClick={() => setAutoOrbit((orbiting) => !orbiting)}
+          size="icon-sm"
+          className="relative after:absolute after:-inset-2 after:content-['']"
+          aria-label={orbiting ? 'Pause orbit' : 'Play orbit'}
+          aria-pressed={orbiting}
+          onClick={() => setOrbiting((value) => !value)}
         >
-          {autoOrbit ? (
-            <PauseIcon data-icon="inline-start" weight="fill" />
-          ) : (
-            <PlayIcon data-icon="inline-start" weight="fill" />
-          )}
-          {autoOrbit ? 'Stop orbit' : 'Start orbit'}
+          {orbiting ? <PauseIcon weight="fill" /> : <PlayIcon weight="fill" />}
         </Button>
       </div>
     </div>

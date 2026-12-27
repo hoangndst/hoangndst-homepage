@@ -5,22 +5,42 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import {
   ACESFilmicToneMapping,
+  Box3,
   Group,
   Material,
   Mesh,
   MeshStandardMaterial,
   Object3D,
   PCFSoftShadowMap,
+  PerspectiveCamera,
   PointLight,
+  Vector3,
 } from 'three'
-import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 
 const MODEL_URL = '/static/images/gopher-mainframe.glb'
+const DIORAMA_ROOT = 'DioramaRoot'
 const CAMERA_FOV = 38
-// Viewer full-scene camera. Pull back on narrow stages so the reels, dome, and gophers stay in frame.
+// Viewer full-scene camera. Fit the loaded model so reels, dome, and gophers stay in frame.
 const FULL_SCENE_POSITION: [number, number, number] = [0, 3.1, 11.4]
 const FULL_SCENE_TARGET: [number, number, number] = [0, 1.85, 0]
 const REFERENCE_ASPECT = 1.45
+const FIT_PADDING = 1.04
+const FIT_MARGIN = 0.9
+const VIEW_DIRECTION = new Vector3(...FULL_SCENE_POSITION)
+  .sub(new Vector3(...FULL_SCENE_TARGET))
+  .normalize()
+
+const boxCorners = (box: Box3) => {
+  const corners: Vector3[] = []
+  for (const x of [box.min.x, box.max.x]) {
+    for (const y of [box.min.y, box.max.y]) {
+      for (const z of [box.min.z, box.max.z]) {
+        corners.push(new Vector3(x, y, z))
+      }
+    }
+  }
+  return corners
+}
 
 const cameraPositionFor = (aspect: number): [number, number, number] => {
   const scale = aspect < REFERENCE_ASPECT ? REFERENCE_ASPECT / Math.max(aspect, 0.4) : 1
@@ -32,7 +52,61 @@ const fittedDistanceFor = (aspect: number) => {
   return Math.hypot(x - FULL_SCENE_TARGET[0], y - FULL_SCENE_TARGET[1], z - FULL_SCENE_TARGET[2])
 }
 
-const CLOSEST_DISTANCE = 4
+const fittedViewFor = (
+  root: Object3D | undefined,
+  camera: PerspectiveCamera,
+  width: number,
+  height: number
+) => {
+  const aspect = width / Math.max(height, 1)
+  if (!root) {
+    return {
+      target: new Vector3(...FULL_SCENE_TARGET),
+      distance: fittedDistanceFor(aspect),
+      position: new Vector3(...cameraPositionFor(aspect)),
+    }
+  }
+
+  const box = new Box3().setFromObject(root)
+  const target = box.getCenter(new Vector3())
+  const corners = boxCorners(box)
+  const previousPosition = camera.position.clone()
+  const previousQuaternion = camera.quaternion.clone()
+  const previousAspect = camera.aspect
+
+  camera.aspect = aspect
+  camera.updateProjectionMatrix()
+
+  const fits = (distance: number) => {
+    camera.position.copy(target).addScaledVector(VIEW_DIRECTION, distance)
+    camera.lookAt(target)
+    camera.updateMatrixWorld(true)
+    return corners.every((corner) => {
+      const projected = corner.clone().project(camera)
+      return Math.abs(projected.x) <= FIT_MARGIN && Math.abs(projected.y) <= FIT_MARGIN
+    })
+  }
+
+  let low = 2
+  let high = 40
+  for (let step = 0; step < 18; step += 1) {
+    const mid = (low + high) / 2
+    if (fits(mid)) high = mid
+    else low = mid
+  }
+
+  camera.position.copy(previousPosition)
+  camera.quaternion.copy(previousQuaternion)
+  camera.aspect = previousAspect
+  camera.updateProjectionMatrix()
+
+  const distance = high * FIT_PADDING
+  return {
+    target,
+    distance,
+    position: target.clone().addScaledVector(VIEW_DIRECTION, distance),
+  }
+}
 
 type SceneParts = {
   root: Group
@@ -124,12 +198,13 @@ const armOnSide = (gopher: Object3D | null, side: 'left' | 'right') => {
   )
 }
 
-function MainframeModel({ animate }: { animate: boolean }) {
+function MainframeModel() {
   const gltf = useGLTF(MODEL_URL)
   const arcLight = useRef<PointLight>(null)
 
   const sceneParts = useMemo<SceneParts>(() => {
     const root = cloneScene(gltf.scene)
+    root.name = DIORAMA_ROOT
     const brain = root.getObjectByName('ProceduralBrain') ?? null
     const brainMaterials: MeshStandardMaterial[] = []
     brain?.traverse((object) => {
@@ -186,7 +261,6 @@ function MainframeModel({ animate }: { animate: boolean }) {
   }, [sceneParts])
 
   useFrame(({ clock }) => {
-    if (!animate) return
     const current = parts.current
     const t = clock.getElapsedTime()
 
@@ -268,49 +342,33 @@ function MainframeModel({ animate }: { animate: boolean }) {
   )
 }
 
-function FullSceneCamera() {
-  const camera = useThree((state) => state.camera)
+function SceneRig({ autoOrbit }: { autoOrbit: boolean }) {
+  const camera = useThree((state) => state.camera) as PerspectiveCamera
   const size = useThree((state) => state.size)
-  const gl = useThree((state) => state.gl)
-  const controls = useThree((state) => state.controls) as OrbitControlsImpl | null
-  const fittedDistance = useRef(fittedDistanceFor(1))
+  const scene = useThree((state) => state.scene)
+  const invalidate = useThree((state) => state.invalidate)
+  const fittedKey = useRef('')
+  const [distance, setDistance] = useState(() => fittedDistanceFor(1))
+  const [target, setTarget] = useState<[number, number, number]>(FULL_SCENE_TARGET)
 
-  useEffect(() => {
-    const aspect = size.width / Math.max(size.height, 1)
-    const position = cameraPositionFor(aspect)
-    fittedDistance.current = fittedDistanceFor(aspect)
-    camera.position.set(...position)
-    camera.lookAt(...FULL_SCENE_TARGET)
+  useFrame(() => {
+    const root = scene.getObjectByName(DIORAMA_ROOT)
+    const key = `${size.width}x${size.height}:${root?.uuid ?? 'pending'}`
+    if (fittedKey.current === key) return
+
+    const view = fittedViewFor(root, camera, size.width, size.height)
+    fittedKey.current = key
+    camera.position.copy(view.position)
+    camera.lookAt(view.target)
     camera.updateProjectionMatrix()
-    if (controls) {
-      controls.target.set(...FULL_SCENE_TARGET)
-      controls.update()
-    }
-  }, [camera, controls, size.height, size.width])
+    setDistance(view.distance)
+    setTarget([view.target.x, view.target.y, view.target.z])
+    invalidate()
+  })
 
   useEffect(() => {
-    const element = gl.domElement
-
-    const onWheel = (event: WheelEvent) => {
-      if (!controls) return
-      const distance = camera.position.distanceTo(controls.target)
-      const zoomingOut = event.deltaY > 0
-      // At the fitted view, a zoom-out wheel belongs to the page so scrolling stays natural.
-      if (zoomingOut && distance >= fittedDistance.current - 0.08) {
-        event.stopImmediatePropagation()
-      }
-    }
-
-    element.addEventListener('wheel', onWheel, { capture: true, passive: true })
-    return () => element.removeEventListener('wheel', onWheel, { capture: true })
-  }, [camera, controls, gl])
-
-  return null
-}
-
-function SceneControls({ autoOrbit }: { autoOrbit: boolean }) {
-  const size = useThree((state) => state.size)
-  const aspect = size.width / Math.max(size.height, 1)
+    invalidate()
+  }, [invalidate, size.height, size.width])
 
   return (
     <OrbitControls
@@ -318,33 +376,22 @@ function SceneControls({ autoOrbit }: { autoOrbit: boolean }) {
       autoRotate={autoOrbit}
       autoRotateSpeed={1.1}
       enablePan={false}
-      enableZoom
+      enableZoom={false}
       enableDamping
       dampingFactor={0.06}
-      minDistance={CLOSEST_DISTANCE}
-      maxDistance={fittedDistanceFor(aspect)}
+      minDistance={distance}
+      maxDistance={distance}
       maxPolarAngle={Math.PI * 0.495}
-      target={FULL_SCENE_TARGET}
+      target={target}
     />
   )
 }
 
-export default function GopherScene({ autoOrbit }: { autoOrbit: boolean }) {
-  const [animate, setAnimate] = useState(false)
-
-  useEffect(() => {
-    const motionPreference = window.matchMedia('(prefers-reduced-motion: no-preference)')
-    const updateMotionPreference = () => setAnimate(motionPreference.matches)
-
-    updateMotionPreference()
-    motionPreference.addEventListener('change', updateMotionPreference)
-    return () => motionPreference.removeEventListener('change', updateMotionPreference)
-  }, [])
-
+export default function GopherScene({ orbiting }: { orbiting: boolean }) {
   return (
     <Canvas
       camera={{ position: FULL_SCENE_POSITION, fov: CAMERA_FOV, near: 0.1, far: 100 }}
-      frameloop={animate || autoOrbit ? 'always' : 'demand'}
+      frameloop="always"
       shadows
       dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
@@ -379,10 +426,9 @@ export default function GopherScene({ autoOrbit }: { autoOrbit: boolean }) {
         <shadowMaterial transparent opacity={0.16} />
       </mesh>
       <Suspense fallback={null}>
-        <MainframeModel animate={animate} />
+        <MainframeModel />
       </Suspense>
-      <FullSceneCamera />
-      <SceneControls autoOrbit={autoOrbit} />
+      <SceneRig autoOrbit={orbiting} />
     </Canvas>
   )
 }
