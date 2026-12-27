@@ -17,7 +17,7 @@ export const metadata: Metadata = genPageMetadata({ title: 'Documents' })
 export default function Documents() {
   return (
     <SectionContainer>
-      <div>
+      <div className="mx-auto w-full sm:max-w-[768px]">
         <div className="pb-8 pt-6">
           <Breadcrumb>
             <BreadcrumbList>

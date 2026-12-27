@@ -28,24 +28,36 @@ const isGithubUrl = (url?: string) =>
 function ProjectThumbnail({
   title,
   imgSrc,
+  href,
   featured = false,
+  priority = false,
 }: {
   title: string
   imgSrc?: string
+  href?: string
   featured?: boolean
+  priority?: boolean
 }) {
-  if (!imgSrc) {
-    return <PostCoverPlaceholder className="aspect-video w-full" />
-  }
-
-  return (
+  const image = !imgSrc ? (
+    <PostCoverPlaceholder className="aspect-video w-full" />
+  ) : (
     <Image
       alt={`${title} project preview`}
       src={imgSrc}
-      className={`aspect-video w-full object-cover object-center outline outline-1 outline-black/10 dark:outline-white/10 ${featured ? '' : 'md:w-36'}`}
-      width={featured ? 720 : 144}
-      height={featured ? 405 : 81}
+      className="aspect-video w-full object-cover object-center outline outline-1 outline-black/10 dark:outline-white/10"
+      width={featured ? 960 : 640}
+      height={featured ? 540 : 360}
+      sizes={featured ? '(min-width: 768px) 440px, 100vw' : '(min-width: 768px) 192px, 100vw'}
+      priority={priority}
     />
+  )
+
+  if (!href) return image
+
+  return (
+    <Link href={href} aria-label={`View project: ${title}`} className="block">
+      {image}
+    </Link>
   )
 }
 
@@ -77,6 +89,22 @@ function ProjectWriteUp({ href }: { href?: string }) {
       Read write-up
       <ArrowUpRightIcon />
     </Button>
+  )
+}
+
+function GithubBadge() {
+  return (
+    <Badge variant="outline">
+      <Image
+        src="/icons/github-mono.svg"
+        alt=""
+        width={12}
+        height={12}
+        className="size-3 dark:invert"
+        aria-hidden="true"
+      />
+      GitHub
+    </Badge>
   )
 }
 
@@ -115,35 +143,34 @@ export default function Projects() {
             <div className="mb-4 flex justify-end">
               <span className="text-muted-foreground font-mono text-xs">01</span>
             </div>
-            <Card>
+            <Card className="py-0">
               <div className="grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
                 <div className="border-border/70 border-b md:border-b-0 md:border-r">
                   <ProjectThumbnail
                     title={featuredProject.title}
                     imgSrc={featuredProject.imgSrc}
+                    href={featuredProject.href}
                     featured
+                    priority
                   />
                 </div>
                 <div className="flex flex-col justify-between">
-                  <CardHeader className="gap-3">
+                  <CardHeader className="gap-3 pt-4">
                     <div className="flex flex-wrap gap-2">
-                      {isGithubUrl(featuredProject.href) ? (
-                        <Badge variant="outline">
-                          <Image
-                            src="/icons/github-mono.svg"
-                            alt=""
-                            width={12}
-                            height={12}
-                            className="size-3 dark:invert"
-                            aria-hidden="true"
-                          />
-                          GitHub
-                        </Badge>
-                      ) : null}
+                      {isGithubUrl(featuredProject.href) ? <GithubBadge /> : null}
                     </div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <h2 className="font-heading text-balance text-xl font-semibold tracking-tight">
-                        {featuredProject.title.trim()}
+                        {featuredProject.href ? (
+                          <Link
+                            href={featuredProject.href}
+                            className="hover:text-primary transition-colors"
+                          >
+                            {featuredProject.title.trim()}
+                          </Link>
+                        ) : (
+                          featuredProject.title.trim()
+                        )}
                       </h2>
                       <ProjectWriteUp href={featuredProject.blogHref} />
                     </div>
@@ -151,7 +178,7 @@ export default function Projects() {
                       {featuredProject.description}
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="pt-0">
+                  <CardContent className="pb-4 pt-0">
                     <ProjectActions
                       title={featuredProject.title.trim()}
                       href={featuredProject.href}
@@ -174,48 +201,50 @@ export default function Projects() {
           </div>
 
           {otherProjects.length > 0 ? (
-            <ul className="border-border/70 divide-border/70 divide-y border-y">
+            <ul className="flex flex-col gap-4">
               {otherProjects.map((project, index) => {
                 const title = project.title.trim()
 
                 return (
-                  <li
-                    key={title}
-                    className="grid gap-4 py-5 md:grid-cols-[2rem_minmax(0,1fr)_auto] md:items-center"
-                  >
-                    <span className="text-muted-foreground font-mono text-xs">
-                      {String(index + 2).padStart(2, '0')}
-                    </span>
-                    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_9rem] sm:items-center">
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-heading text-balance text-base font-semibold tracking-tight">
-                            {title}
-                          </h3>
-                          <ProjectWriteUp href={project.blogHref} />
-                          {isGithubUrl(project.href) ? (
-                            <Badge variant="outline" className="text-[0.65rem]">
-                              <Image
-                                src="/icons/github-mono.svg"
-                                alt=""
-                                width={12}
-                                height={12}
-                                className="size-3 dark:invert"
-                                aria-hidden="true"
-                              />
-                              GitHub
-                            </Badge>
-                          ) : null}
+                  <li key={title}>
+                    <Card>
+                      <div className="grid gap-4 md:grid-cols-[2rem_minmax(0,1fr)_12rem] md:items-center">
+                        <span className="text-muted-foreground hidden px-4 font-mono text-xs md:block">
+                          {String(index + 2).padStart(2, '0')}
+                        </span>
+                        <CardHeader className="gap-2 md:px-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-heading text-balance text-base font-semibold tracking-tight">
+                              {project.href ? (
+                                <Link
+                                  href={project.href}
+                                  className="hover:text-primary transition-colors"
+                                >
+                                  {title}
+                                </Link>
+                              ) : (
+                                title
+                              )}
+                            </h3>
+                            <ProjectWriteUp href={project.blogHref} />
+                            {isGithubUrl(project.href) ? <GithubBadge /> : null}
+                          </div>
+                          <CardDescription className="text-pretty text-sm leading-6">
+                            {project.description}
+                          </CardDescription>
+                          <div className="pt-1">
+                            <ProjectActions title={title} href={project.href} />
+                          </div>
+                        </CardHeader>
+                        <div className="px-4 pb-4 md:px-0 md:pb-0 md:pr-4">
+                          <ProjectThumbnail
+                            title={title}
+                            imgSrc={project.imgSrc}
+                            href={project.href}
+                          />
                         </div>
-                        <p className="text-muted-foreground mt-1.5 text-pretty text-sm leading-6">
-                          {project.description}
-                        </p>
                       </div>
-                      <div className="hidden sm:block">
-                        <ProjectThumbnail title={title} imgSrc={project.imgSrc} />
-                      </div>
-                    </div>
-                    <ProjectActions title={title} href={project.href} />
+                    </Card>
                   </li>
                 )
               })}

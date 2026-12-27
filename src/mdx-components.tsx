@@ -6,6 +6,7 @@ import { Mermaid } from '@/components/Mermaid'
 import siteMetadata from '@/data/siteMetadata'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Table } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 import Image from '@/components/Image'
 import { MdxCallout } from '@/components/blog/MdxCallout'
@@ -41,9 +42,9 @@ const TOCInline = ({ toc, indentDepth = false }: { toc?: TocItem[]; indentDepth?
 }
 
 const MDXTable = ({ children, ...props }: ComponentProps<'table'>) => (
-  <div className="typeset-scroll">
-    <table {...props}>{children}</table>
-  </div>
+  <Table className="[&_td]:whitespace-normal [&_th]:whitespace-normal" {...props}>
+    {children}
+  </Table>
 )
 
 const MDXImage = ({ alt, ...props }: ComponentProps<'img'>) => (

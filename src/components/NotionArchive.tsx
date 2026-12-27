@@ -1,21 +1,14 @@
-'use client'
-
-import { useEffect, useState } from 'react'
 import Link from '@/components/Link'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import type { NotionTableCell, NotionTableColumn, NotionTableRow } from '@/lib/notionTable'
 
-type ApiResponse = {
-  columns?: NotionTableColumn[]
-  rows?: NotionTableRow[]
-  error?: string
-}
-
 export type NotionArchiveProps = {
-  apiPath: string
+  columns: NotionTableColumn[]
+  rows: NotionTableRow[]
+  error?: string | null
+  retryHref: string
   rowLinkPrefix: string
   variant: 'notes' | 'cooking'
 }
@@ -70,61 +63,14 @@ const Rating = ({ cell }: { cell?: NotionTableCell }) => {
   )
 }
 
-export default function NotionArchive({ apiPath, rowLinkPrefix, variant }: NotionArchiveProps) {
-  const [columns, setColumns] = useState<NotionTableColumn[]>([])
-  const [rows, setRows] = useState<NotionTableRow[]>([])
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [retryCount, setRetryCount] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    const load = async () => {
-      setIsLoading(true)
-      setError(null)
-      try {
-        const response = await fetch(apiPath, { signal: controller.signal })
-        const data = (await response.json()) as ApiResponse
-        if (!response.ok) {
-          setError(data.error || 'Unable to load entries.')
-          return
-        }
-        setColumns(data.columns || [])
-        setRows(data.rows || [])
-      } catch (err) {
-        if (controller.signal.aborted) return
-        setError('Network error while loading entries.')
-        console.error('Notion archive fetch failed:', err)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-    load()
-    return () => controller.abort()
-  }, [apiPath, retryCount])
-
-  const retry = () => {
-    setIsLoading(true)
-    setError(null)
-    setRetryCount((count) => count + 1)
-  }
-
-  if (isLoading)
-    return (
-      <div role="status" aria-label="Loading entries" className="flex flex-col gap-5 py-4">
-        {Array.from({ length: 4 }, (_, index) => (
-          <div
-            key={index}
-            aria-hidden="true"
-            className="border-border/70 flex flex-col gap-3 border-b pb-5"
-          >
-            <Skeleton className="h-5 w-2/3" />
-            <Skeleton className="h-3 w-1/3" />
-          </div>
-        ))}
-      </div>
-    )
-
+export default function NotionArchive({
+  columns,
+  rows,
+  error,
+  retryHref,
+  rowLinkPrefix,
+  variant,
+}: NotionArchiveProps) {
   if (error)
     return (
       <Card role="alert">
@@ -133,7 +79,7 @@ export default function NotionArchive({ apiPath, rowLinkPrefix, variant }: Notio
             <h2>Unable to load entries</h2>
           </CardTitle>
           <CardDescription>{error}</CardDescription>
-          <Button type="button" variant="outline" size="sm" onClick={retry} className="w-fit">
+          <Button variant="outline" size="sm" className="w-fit" render={<Link href={retryHref} />}>
             Try again
           </Button>
         </CardHeader>

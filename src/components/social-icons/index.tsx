@@ -1,3 +1,4 @@
+import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
 import {
   Mail,
@@ -45,18 +46,18 @@ const SocialIcon = ({ kind, href, size = 5 }: SocialIconProps) => {
   const SocialSvg = components[kind]
 
   return (
-    <a
-      className="text-muted-foreground hover:text-foreground text-sm transition-colors"
-      target="_blank"
-      rel="noopener noreferrer"
-      href={href}
+    <Button
+      variant="ghost"
+      size="icon"
+      className="text-muted-foreground hover:text-foreground"
+      render={<a target="_blank" rel="noopener noreferrer" href={href} />}
     >
       <span className="sr-only">{kind}</span>
       <SocialSvg
         className={cn('fill-current')}
         style={{ width: `${size * 0.25}rem`, height: `${size * 0.25}rem` }}
       />
-    </a>
+    </Button>
   )
 }
 

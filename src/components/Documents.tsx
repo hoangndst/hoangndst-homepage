@@ -2,13 +2,7 @@
 
 import { Doc } from '@/data/documentsData'
 import { useEffect, useState } from 'react'
-import {
-  CaretLeftIcon,
-  CaretRightIcon,
-  EnvelopeSimpleIcon,
-  FileTextIcon,
-  ArrowsClockwiseIcon,
-} from '@phosphor-icons/react'
+import { EnvelopeSimpleIcon, FileTextIcon, ArrowsClockwiseIcon } from '@phosphor-icons/react'
 import Link from './Link'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -28,6 +22,13 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table'
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationNext,
+  PaginationPrevious,
+} from '@/components/ui/pagination'
 import { Skeleton } from '@/components/ui/skeleton'
 
 const MIN_CONTAINER_HEIGHT = 400
@@ -111,7 +112,7 @@ const Documents = () => {
       setDocuments(Array.isArray(data.objects) ? data.objects : [])
     } catch (err) {
       console.error('Failed to fetch documents:', err)
-      setError(err instanceof Error ? err.message : 'Unable to load documents.')
+      setError('Documents could not be loaded. Try again in a moment.')
     } finally {
       setIsLoading(false)
     }
@@ -168,7 +169,9 @@ const Documents = () => {
             <CardContent className="flex flex-col items-start gap-3 py-6">
               <div>
                 <p className="font-medium">Documents couldn’t be loaded</p>
-                <p className="text-muted-foreground mt-1 text-sm">{error}</p>
+                <p className="text-muted-foreground mt-1 text-sm">
+                  The document list is unavailable right now.
+                </p>
               </div>
               <Button type="button" variant="outline" size="sm" onClick={fetchDocuments}>
                 Try again
@@ -269,27 +272,28 @@ const Documents = () => {
           <span className="text-muted-foreground ml-1" role="status" aria-live="polite">
             {startIdx}-{endIdx} of {totalDocs}
           </span>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            className="ml-1"
-            onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
-            disabled={currentPage === 1}
-            aria-label="Previous page"
-          >
-            <CaretLeftIcon aria-hidden="true" />
-          </Button>
-          <Button
-            type="button"
-            variant="outline"
-            size="icon-sm"
-            onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
-            disabled={currentPage === totalPages}
-            aria-label="Next page"
-          >
-            <CaretRightIcon aria-hidden="true" />
-          </Button>
+          <Pagination className="mx-0 w-auto justify-end">
+            <PaginationContent>
+              <PaginationItem>
+                <PaginationPrevious
+                  render={<button type="button" />}
+                  aria-disabled={currentPage === 1}
+                  className={currentPage === 1 ? 'pointer-events-none opacity-50' : undefined}
+                  onClick={() => setCurrentPage((page) => Math.max(1, page - 1))}
+                />
+              </PaginationItem>
+              <PaginationItem>
+                <PaginationNext
+                  render={<button type="button" />}
+                  aria-disabled={currentPage === totalPages}
+                  className={
+                    currentPage === totalPages ? 'pointer-events-none opacity-50' : undefined
+                  }
+                  onClick={() => setCurrentPage((page) => Math.min(totalPages, page + 1))}
+                />
+              </PaginationItem>
+            </PaginationContent>
+          </Pagination>
         </div>
       )}
     </div>

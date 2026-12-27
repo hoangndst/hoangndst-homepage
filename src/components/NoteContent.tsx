@@ -1,18 +1,12 @@
-'use client'
-
-import { type ReactElement, useEffect, useState } from 'react'
+import { type ReactElement } from 'react'
+import Image from '@/components/Image'
 import Link from '@/components/Link'
 import { Badge } from '@/components/ui/badge'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Skeleton } from '@/components/ui/skeleton'
 import { Button } from '@/components/ui/button'
+import { Checkbox } from '@/components/ui/checkbox'
 import Youtube from '@/components/Youtube'
 import type { NoteBlock, NotionNotePayload, NoteTextSpan } from '@/lib/notion'
-
-type ApiResponse = {
-  note?: NotionNotePayload
-  error?: string
-}
 
 const textClassByAnnotation = (span: NoteTextSpan) => {
   const classes: string[] = []
@@ -156,11 +150,11 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
     case 'to_do':
       return (
         <div className="text-muted-foreground flex items-start gap-2 leading-7">
-          <input
-            type="checkbox"
+          <Checkbox
             checked={Boolean(block.checked)}
-            readOnly
-            className="mt-1 h-4 w-4"
+            disabled
+            aria-label={block.checked ? 'Completed task' : 'Incomplete task'}
+            className="mt-1"
           />
           <div>
             <RichText spans={block.richText} />
@@ -197,12 +191,13 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
       return (
         <figure className="my-4">
           {block.imageUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
+            <Image
               src={block.imageUrl}
               alt={block.imageCaption?.map((item) => item.text).join('') || 'Image in note'}
-              loading="lazy"
-              className="w-full outline outline-black/10 dark:outline-white/10"
+              width={1200}
+              height={800}
+              sizes="(min-width: 768px) 720px, 100vw"
+              className="h-auto w-full outline outline-black/10 dark:outline-white/10"
             />
           ) : null}
           {block.imageCaption && block.imageCaption.length > 0 ? (
@@ -365,15 +360,55 @@ const BlockRenderer = ({ block }: { block: NoteBlock }) => {
   }
 }
 
+const blockText = (block: NoteBlock) =>
+  block.richText
+    .map((span) => span.text)
+    .join('')
+    .trim()
+
+const isHeading = (block: NoteBlock) =>
+  block.type === 'heading_1' || block.type === 'heading_2' || block.type === 'heading_3'
+
+const isEmptyParagraph = (block: NoteBlock) =>
+  block.type === 'paragraph' && blockText(block).length === 0
+
+const pruneEmptySections = (blocks: NoteBlock[]): NoteBlock[] => {
+  const pruned: NoteBlock[] = []
+
+  for (let index = 0; index < blocks.length; index += 1) {
+    const block = blocks[index]
+    if (isHeading(block)) {
+      let cursor = index + 1
+      let hasBody = false
+      while (cursor < blocks.length && !isHeading(blocks[cursor])) {
+        if (!isEmptyParagraph(blocks[cursor]) && blocks[cursor].type !== 'divider') {
+          hasBody = true
+          break
+        }
+        cursor += 1
+      }
+      if (!hasBody) {
+        index = cursor - 1
+        continue
+      }
+    }
+    if (isEmptyParagraph(block)) continue
+    pruned.push(block.children ? { ...block, children: pruneEmptySections(block.children) } : block)
+  }
+
+  return pruned
+}
+
 const renderBlocks = (blocks: NoteBlock[]) => {
   const elements: ReactElement[] = []
   let index = 0
-  while (index < blocks.length) {
-    const block = blocks[index]
+  const visibleBlocks = pruneEmptySections(blocks)
+  while (index < visibleBlocks.length) {
+    const block = visibleBlocks[index]
     if (block.type === 'bulleted_list_item') {
       const listItems: NoteBlock[] = []
-      while (index < blocks.length && blocks[index].type === 'bulleted_list_item')
-        listItems.push(blocks[index++])
+      while (index < visibleBlocks.length && visibleBlocks[index].type === 'bulleted_list_item')
+        listItems.push(visibleBlocks[index++])
       elements.push(
         <ul key={`bullet-${listItems[0].id}`} className="ml-5 flex list-disc flex-col gap-1">
           {listItems.map((item) => (
@@ -385,8 +420,8 @@ const renderBlocks = (blocks: NoteBlock[]) => {
     }
     if (block.type === 'numbered_list_item') {
       const listItems: NoteBlock[] = []
-      while (index < blocks.length && blocks[index].type === 'numbered_list_item')
-        listItems.push(blocks[index++])
+      while (index < visibleBlocks.length && visibleBlocks[index].type === 'numbered_list_item')
+        listItems.push(visibleBlocks[index++])
       elements.push(
         <ol key={`number-${listItems[0].id}`} className="ml-5 flex list-decimal flex-col gap-1">
           {listItems.map((item) => (
@@ -403,89 +438,27 @@ const renderBlocks = (blocks: NoteBlock[]) => {
 }
 
 type NoteContentProps = {
-  pageId: string
-  /** e.g. `/api/notes` or `/api/cooking` */
-  apiBasePath?: string
+  note: NotionNotePayload
   kind: 'note' | 'dish'
 }
 
-export default function NoteContent({
-  pageId,
-  apiBasePath = '/api/notes',
-  kind,
-}: NoteContentProps) {
-  const [note, setNote] = useState<NotionNotePayload | null>(null)
-  const [error, setError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
-  const [retryCount, setRetryCount] = useState(0)
+export function NoteLoadError({ message, retryHref }: { message: string; retryHref: string }) {
+  return (
+    <Card role="alert">
+      <CardHeader>
+        <CardTitle>
+          <h2>Unable to load page</h2>
+        </CardTitle>
+        <CardDescription>{message}</CardDescription>
+        <Button variant="outline" size="sm" className="w-fit" render={<Link href={retryHref} />}>
+          Try again
+        </Button>
+      </CardHeader>
+    </Card>
+  )
+}
 
-  useEffect(() => {
-    const controller = new AbortController()
-    const fetchNote = async () => {
-      setIsLoading(true)
-      setError(null)
-      try {
-        const response = await fetch(`${apiBasePath}/${pageId}`, { signal: controller.signal })
-        const data = (await response.json()) as ApiResponse
-        if (!response.ok) return setError(data.error || 'Unable to load note from Notion.')
-        if (!data.note) return setError('No note content available.')
-        setNote(data.note)
-      } catch (err) {
-        if (controller.signal.aborted) return
-        setError('Network error while fetching note.')
-        console.error('Failed to fetch note:', err)
-      } finally {
-        setIsLoading(false)
-      }
-    }
-    fetchNote()
-    return () => controller.abort()
-  }, [pageId, apiBasePath, retryCount])
-
-  const retry = () => {
-    setIsLoading(true)
-    setError(null)
-    setRetryCount((count) => count + 1)
-  }
-
-  if (isLoading)
-    return (
-      <div role="status" aria-label="Loading page" className="flex flex-col gap-4 py-6">
-        <span className="sr-only">Loading page…</span>
-        <div aria-hidden="true" className="flex flex-col gap-3">
-          <Skeleton className="h-8 w-2/3" />
-          <Skeleton className="h-4 w-1/3" />
-          <Skeleton className="mt-6 h-4 w-full" />
-          <Skeleton className="h-4 w-11/12" />
-        </div>
-      </div>
-    )
-  if (error)
-    return (
-      <Card role="alert">
-        <CardHeader>
-          <CardTitle>
-            <h2>Unable to load page</h2>
-          </CardTitle>
-          <CardDescription>{error}</CardDescription>
-          <Button type="button" variant="outline" size="sm" onClick={retry} className="w-fit">
-            Try again
-          </Button>
-        </CardHeader>
-      </Card>
-    )
-  if (!note)
-    return (
-      <Card>
-        <CardHeader>
-          <CardTitle>
-            <h2>No page found</h2>
-          </CardTitle>
-          <CardDescription>This Notion page is unavailable.</CardDescription>
-        </CardHeader>
-      </Card>
-    )
-
+export default function NoteContent({ note, kind }: NoteContentProps) {
   return (
     <article>
       <Card className="py-0">
@@ -539,7 +512,7 @@ export default function NoteContent({
           </CardDescription>
         </CardHeader>
         <CardContent className="p-5 sm:p-6">
-          <div className="typeset typeset-docs flex flex-col gap-4">
+          <div className="typeset typeset-docs flex flex-col gap-3 [&>*:first-child]:mt-0">
             {renderBlocks(note.blocks)}
           </div>
         </CardContent>
