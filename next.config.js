@@ -25,7 +25,6 @@ const withMDX = createMDX({
       ['rehype-katex', { strict: 'ignore', throwOnError: false }],
       'rehype-katex-notranslate',
       ['rehype-citation', { path: path.join(process.cwd(), 'src/data') }],
-      ['rehype-prism-plus', { defaultLanguage: 'js', ignoreMissing: true }],
     ],
   },
 })

@@ -38,9 +38,11 @@ export default function Gopher({ className }: { className?: string }) {
   return (
     <div
       ref={containerRef}
-      className={cn('flex h-48 w-full items-center justify-center', className)}
-      role="img"
-      aria-label="Animated three-dimensional Go gopher illustration"
+      className={cn(
+        'relative h-[22rem] w-full touch-none overflow-hidden sm:h-[28rem] md:h-[32rem]',
+        className
+      )}
+      aria-label="Clay Go gopher mainframe diorama. Drag to orbit."
     >
       {isVisible ? <GopherScene /> : <Skeleton className="h-full w-full" />}
     </div>

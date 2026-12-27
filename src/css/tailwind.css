@@ -50,7 +50,6 @@
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
 @import './typeset.css';
-@import './code-highlight.css';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -72,6 +71,11 @@
 
 .typeset :where(img, video, pre, kbd, mark, :not(pre) > code) {
   border-radius: 0;
+}
+
+.typeset [data-slot='code-block'] :where(pre) {
+  margin: 0;
+  background: transparent;
 }
 
 .typeset .katex-display {

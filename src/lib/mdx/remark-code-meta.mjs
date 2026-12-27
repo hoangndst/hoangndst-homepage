@@ -1,22 +1,32 @@
 import { visit } from 'unist-util-visit'
 
+const captionFrom = (meta, filename) => {
+  const match = /caption="([^"]+)"/.exec(meta || '')
+  return match?.[1] || filename || ''
+}
+
 /**
- * Blog fences often use `language:filename`. Prism treats the whole string as
- * the language, so highlighting never runs. Keep the language and preserve the
- * filename in the fence meta.
+ * Blog fences often use `language:filename`. Keep the language for the
+ * highlighter and pass the caption and line-number flag to the code block.
  */
 export default function remarkCodeMeta() {
   return (tree) => {
     visit(tree, 'code', (node) => {
-      if (!node.lang || !node.lang.includes(':')) return
+      let filename = ''
+      if (node.lang?.includes(':')) {
+        const [language, file] = node.lang.split(':')
+        node.lang = language || null
+        filename = file || ''
+      }
 
-      const [language, filename] = node.lang.split(':')
-      node.lang = language || null
-
-      if (!filename) return
       const meta = node.meta || ''
-      if (meta.includes(filename)) return
-      node.meta = [meta, `filename="${filename}"`].filter(Boolean).join(' ')
+      node.data ??= {}
+      node.data.hProperties = {
+        ...(node.data.hProperties || {}),
+        'data-language': node.lang || '',
+        'data-caption': captionFrom(meta, filename),
+        'data-line-numbers': /\bshowLineNumbers\b/.test(meta) ? 'true' : 'false',
+      }
     })
   }
 }

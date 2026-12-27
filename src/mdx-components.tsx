@@ -3,6 +3,7 @@ import { Children, type ComponentProps } from 'react'
 import Link from '@/components/Link'
 import Youtube from '@/components/Youtube'
 import { Mermaid } from '@/components/Mermaid'
+import { MdxPre } from '@/components/content/MdxPre'
 import siteMetadata from '@/data/siteMetadata'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -105,6 +106,7 @@ const baseComponents: MDXComponents = {
   BlogNewsletterForm,
   Youtube,
   Mermaid,
+  pre: MdxPre,
   a: Link,
   h2: MDXSectionHeading,
   table: MDXTable,

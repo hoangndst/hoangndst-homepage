@@ -83,28 +83,24 @@ export default function Home({ posts, quote }: HomeProps) {
     <SectionContainer>
       <div className="mx-auto w-full sm:max-w-[768px]">
         <section className="py-6 sm:py-14" aria-labelledby="home-intro">
-          <div className="grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-3 sm:grid-cols-[minmax(0,1fr)_10rem] sm:gap-6 md:grid-cols-[minmax(0,1fr)_12rem] md:gap-8">
-            <div>
-              <h1
-                id="home-intro"
-                className="font-heading max-w-xl text-balance text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl"
-              >
-                Building software for the real world.
-              </h1>
-              <p className="text-muted-foreground mt-4 max-w-xl text-pretty text-base leading-7 sm:mt-5 sm:text-lg">
-                Notes from building tech stuff.
-              </p>
-              <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
-                <Button render={<Link href="/blog" />}>Read the blog</Button>
-                <Button variant="outline" render={<Link href="/about" />}>
-                  About
-                </Button>
-              </div>
-            </div>
-            <div className="mx-auto w-20 sm:mx-0 sm:w-full">
-              <Gopher className="h-36 sm:h-44 md:h-48" />
+          <div>
+            <h1
+              id="home-intro"
+              className="font-heading max-w-xl text-balance text-3xl font-semibold leading-[1.05] tracking-tight sm:text-5xl"
+            >
+              Building software for the real world.
+            </h1>
+            <p className="text-muted-foreground mt-4 max-w-xl text-pretty text-base leading-7 sm:mt-5 sm:text-lg">
+              Notes from building tech stuff.
+            </p>
+            <div className="mt-5 flex flex-wrap gap-2 sm:mt-6">
+              <Button render={<Link href="/blog" />}>Read the blog</Button>
+              <Button variant="outline" render={<Link href="/about" />}>
+                About
+              </Button>
             </div>
           </div>
+          <Gopher className="mt-8 sm:mt-10" />
         </section>
 
         <section className="grid gap-8 py-8 md:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
