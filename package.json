@@ -24,7 +24,7 @@
     "@next/bundle-analyzer": "16.5.3",
     "@next/mdx": "16.5.3",
     "@next/third-parties": "16.5.3",
-    "@notionhq/client": "^5.14.0",
+    "@notionhq/client": "^5.35.2",
     "@phosphor-icons/react": "^2.1.10",
     "@react-three/drei": "^10.1.2",
     "@react-three/fiber": "^9.8.2",
