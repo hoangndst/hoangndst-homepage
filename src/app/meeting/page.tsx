@@ -3,7 +3,9 @@ import NextLink from 'next/link'
 import { genPageMetadata } from 'app/seo'
 
 import CalEmbed from '@/components/CalEmbed'
+import { PageBreadcrumbs, PageHeader } from '@/components/PageHeader'
 import SectionContainer from '@/components/SectionContainer'
+import { Card } from '@/components/ui/card'
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -19,7 +21,7 @@ export default function MeetingPage() {
   return (
     <SectionContainer>
       <div className="mx-auto w-full sm:max-w-[768px]">
-        <div className="pb-8 pt-6">
+        <PageBreadcrumbs>
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -31,21 +33,17 @@ export default function MeetingPage() {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-        </div>
+        </PageBreadcrumbs>
 
-        <header className="border-border/70 border-b pb-8">
-          <p className="text-muted-foreground mb-3 font-mono text-xs uppercase tracking-[0.18em]">
-            Open calendar
-          </p>
-          <h1 className="font-heading text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            Book a conversation
-          </h1>
-          <p className="text-muted-foreground mt-4 text-base leading-7">Choose a time to chat.</p>
-        </header>
+        <PageHeader
+          eyebrow="Open calendar"
+          title="Book a conversation"
+          description="Choose a time to chat."
+        />
 
-        <div className="mt-8">
+        <Card className="mt-8 py-0">
           <CalEmbed />
-        </div>
+        </Card>
       </div>
     </SectionContainer>
   )

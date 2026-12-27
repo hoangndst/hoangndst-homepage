@@ -3,9 +3,11 @@ import { Children, type ComponentProps } from 'react'
 import Link from '@/components/Link'
 import Youtube from '@/components/Youtube'
 import { Mermaid } from '@/components/Mermaid'
+import { MdxPre } from '@/components/content/MdxPre'
 import siteMetadata from '@/data/siteMetadata'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
+import { Table } from '@/components/ui/table'
 import { cn } from '@/lib/utils'
 import Image from '@/components/Image'
 import { MdxCallout } from '@/components/blog/MdxCallout'
@@ -22,7 +24,7 @@ const TOCInline = ({ toc, indentDepth = false }: { toc?: TocItem[]; indentDepth?
   if (!toc?.length) return null
 
   return (
-    <ul className="bg-card border-border my-4 flex flex-col gap-1 rounded-lg border p-4">
+    <ul className="bg-card border-border my-4 flex flex-col gap-1 rounded-none border p-4">
       {toc.map((heading) => (
         <li
           key={heading.url}
@@ -42,7 +44,9 @@ const TOCInline = ({ toc, indentDepth = false }: { toc?: TocItem[]; indentDepth?
 
 const MDXTable = ({ children, ...props }: ComponentProps<'table'>) => (
   <div className="typeset-scroll">
-    <table {...props}>{children}</table>
+    <Table className="[&_td]:whitespace-normal [&_th]:whitespace-normal" {...props}>
+      {children}
+    </Table>
   </div>
 )
 
@@ -82,7 +86,7 @@ const BlogNewsletterForm = ({
     <form
       action="/api/newsletter"
       method="post"
-      className="bg-card border-border my-8 flex flex-col gap-3 rounded-lg border p-4"
+      className="bg-card border-border my-8 flex flex-col gap-3 rounded-none border p-4"
     >
       <p className="m-0 text-sm font-medium">{title}</p>
       <div className="flex flex-col gap-2 sm:flex-row">
@@ -102,6 +106,7 @@ const baseComponents: MDXComponents = {
   BlogNewsletterForm,
   Youtube,
   Mermaid,
+  pre: MdxPre,
   a: Link,
   h2: MDXSectionHeading,
   table: MDXTable,

@@ -58,6 +58,9 @@ export async function GET() {
     })
   } catch (error) {
     console.error('Error listing objects:', error)
-    return NextResponse.json({ error: 'Failed to list objects' }, { status: 500 })
+    return NextResponse.json(
+      { error: 'Documents could not be loaded. Try again in a moment.' },
+      { status: 500 }
+    )
   }
 }

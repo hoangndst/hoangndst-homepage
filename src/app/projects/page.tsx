@@ -4,6 +4,7 @@ import { ArrowUpRightIcon } from '@phosphor-icons/react/dist/ssr'
 import GithubCalendar from '@/components/Github'
 import Image from '@/components/Image'
 import Link from '@/components/Link'
+import { PageBreadcrumbs, PageHeader } from '@/components/PageHeader'
 import PostCoverPlaceholder from '@/components/PostCoverPlaceholder'
 import SectionContainer from '@/components/SectionContainer'
 import { Badge } from '@/components/ui/badge'
@@ -28,24 +29,36 @@ const isGithubUrl = (url?: string) =>
 function ProjectThumbnail({
   title,
   imgSrc,
+  href,
   featured = false,
+  priority = false,
 }: {
   title: string
   imgSrc?: string
+  href?: string
   featured?: boolean
+  priority?: boolean
 }) {
-  if (!imgSrc) {
-    return <PostCoverPlaceholder className="aspect-video w-full" />
-  }
-
-  return (
+  const image = !imgSrc ? (
+    <PostCoverPlaceholder className="aspect-video w-full" />
+  ) : (
     <Image
       alt={`${title} project preview`}
       src={imgSrc}
-      className={`aspect-video w-full object-cover object-center outline outline-1 outline-black/10 dark:outline-white/10 ${featured ? '' : 'md:w-36'}`}
-      width={featured ? 720 : 144}
-      height={featured ? 405 : 81}
+      className="aspect-video w-full object-cover object-center outline outline-1 -outline-offset-1 outline-black/10 dark:outline-white/10"
+      width={featured ? 960 : 640}
+      height={featured ? 540 : 360}
+      sizes={featured ? '(min-width: 768px) 440px, 100vw' : '(min-width: 768px) 192px, 100vw'}
+      priority={priority}
     />
+  )
+
+  if (!href) return image
+
+  return (
+    <Link href={href} aria-label={`View project: ${title}`} className="block">
+      {image}
+    </Link>
   )
 }
 
@@ -56,6 +69,7 @@ function ProjectActions({ title, href }: { title: string; href?: string }) {
     <Button
       variant="outline"
       size="xs"
+      className="mt-4"
       render={<Link href={href} target="_blank" aria-label={`View project: ${title}`} />}
     >
       View project
@@ -80,70 +94,78 @@ function ProjectWriteUp({ href }: { href?: string }) {
   )
 }
 
+function GithubBadge() {
+  return (
+    <Badge variant="outline">
+      <Image
+        src="/icons/github-mono.svg"
+        alt=""
+        width={12}
+        height={12}
+        className="size-3 dark:invert"
+        aria-hidden="true"
+      />
+      GitHub
+    </Badge>
+  )
+}
+
 export default function Projects() {
   const [featuredProject, ...otherProjects] = projectsData
 
   return (
     <SectionContainer>
       <div className="mx-auto w-full sm:max-w-[768px]">
-        <Breadcrumb className="pt-6">
-          <BreadcrumbList>
-            <BreadcrumbItem>
-              <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
-            </BreadcrumbItem>
-            <BreadcrumbSeparator />
-            <BreadcrumbItem>
-              <BreadcrumbPage>Projects</BreadcrumbPage>
-            </BreadcrumbItem>
-          </BreadcrumbList>
-        </Breadcrumb>
+        <PageBreadcrumbs>
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Projects</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </PageBreadcrumbs>
 
-        <header className="border-border/70 border-b pb-8 pt-10">
-          <p className="text-muted-foreground mb-3 font-mono text-xs uppercase tracking-[0.18em]">
-            Selected work
-          </p>
-          <h1 className="font-heading text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            Projects
-          </h1>
-          <p className="text-muted-foreground mt-4 max-w-2xl text-pretty text-base leading-7">
-            Software engineering, cloud infrastructure, AI, and notes from building things.
-          </p>
-        </header>
+        <PageHeader
+          eyebrow="Selected work"
+          title="Projects"
+          description="Software engineering, cloud infrastructure, AI, and notes from building things."
+        />
 
         {featuredProject ? (
           <section aria-label="Featured project" className="pt-8">
-            <div className="mb-4 flex justify-end">
-              <span className="text-muted-foreground font-mono text-xs">01</span>
-            </div>
-            <Card>
+            <Card className="py-0">
               <div className="grid md:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
                 <div className="border-border/70 border-b md:border-b-0 md:border-r">
                   <ProjectThumbnail
                     title={featuredProject.title}
                     imgSrc={featuredProject.imgSrc}
+                    href={featuredProject.href}
                     featured
+                    priority
                   />
                 </div>
                 <div className="flex flex-col justify-between">
-                  <CardHeader className="gap-3">
+                  <CardHeader className="gap-3 pt-4">
                     <div className="flex flex-wrap gap-2">
-                      {isGithubUrl(featuredProject.href) ? (
-                        <Badge variant="outline">
-                          <Image
-                            src="/icons/github-mono.svg"
-                            alt=""
-                            width={12}
-                            height={12}
-                            className="size-3 dark:invert"
-                            aria-hidden="true"
-                          />
-                          GitHub
-                        </Badge>
-                      ) : null}
+                      {isGithubUrl(featuredProject.href) ? <GithubBadge /> : null}
                     </div>
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                       <h2 className="font-heading text-balance text-xl font-semibold tracking-tight">
-                        {featuredProject.title.trim()}
+                        {featuredProject.href ? (
+                          <Link
+                            href={featuredProject.href}
+                            className="hover:text-primary transition-colors"
+                          >
+                            {featuredProject.title.trim()}
+                          </Link>
+                        ) : (
+                          featuredProject.title.trim()
+                        )}
                       </h2>
                       <ProjectWriteUp href={featuredProject.blogHref} />
                     </div>
@@ -151,7 +173,7 @@ export default function Projects() {
                       {featuredProject.description}
                     </CardDescription>
                   </CardHeader>
-                  <CardContent className="pt-0">
+                  <CardContent className="pb-4 pt-0">
                     <ProjectActions
                       title={featuredProject.title.trim()}
                       href={featuredProject.href}
@@ -179,43 +201,37 @@ export default function Projects() {
                 const title = project.title.trim()
 
                 return (
-                  <li
-                    key={title}
-                    className="grid gap-4 py-5 md:grid-cols-[2rem_minmax(0,1fr)_auto] md:items-center"
-                  >
-                    <span className="text-muted-foreground font-mono text-xs">
-                      {String(index + 2).padStart(2, '0')}
-                    </span>
-                    <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_9rem] sm:items-center">
+                  <li key={title}>
+                    <article className="grid gap-5 py-6 md:grid-cols-[2rem_minmax(0,1fr)_12rem] md:items-center">
+                      <span className="text-muted-foreground font-mono text-xs">
+                        {String(index + 2).padStart(2, '0')}
+                      </span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <h3 className="font-heading text-balance text-base font-semibold tracking-tight">
-                            {title}
+                          <h3 className="font-heading text-balance text-lg font-semibold tracking-tight sm:text-xl">
+                            {project.href ? (
+                              <Link
+                                href={project.href}
+                                className="text-foreground hover:text-primary transition-colors"
+                              >
+                                {title}
+                              </Link>
+                            ) : (
+                              title
+                            )}
                           </h3>
                           <ProjectWriteUp href={project.blogHref} />
-                          {isGithubUrl(project.href) ? (
-                            <Badge variant="outline" className="text-[0.65rem]">
-                              <Image
-                                src="/icons/github-mono.svg"
-                                alt=""
-                                width={12}
-                                height={12}
-                                className="size-3 dark:invert"
-                                aria-hidden="true"
-                              />
-                              GitHub
-                            </Badge>
-                          ) : null}
+                          {isGithubUrl(project.href) ? <GithubBadge /> : null}
                         </div>
-                        <p className="text-muted-foreground mt-1.5 text-pretty text-sm leading-6">
+                        <p className="text-muted-foreground mt-2 max-w-2xl text-pretty text-sm leading-6">
                           {project.description}
                         </p>
+                        <ProjectActions title={title} href={project.href} />
                       </div>
-                      <div className="hidden sm:block">
-                        <ProjectThumbnail title={title} imgSrc={project.imgSrc} />
+                      <div className="order-last md:order-none">
+                        <ProjectThumbnail title={title} imgSrc={project.imgSrc} href={project.href} />
                       </div>
-                    </div>
-                    <ProjectActions title={title} href={project.href} />
+                    </article>
                   </li>
                 )
               })}
@@ -242,13 +258,14 @@ export default function Projects() {
                 A small record of the work between releases.
               </p>
             </div>
-            <Link
-              href="https://github.com/hoangndst"
-              target="_blank"
-              className="text-muted-foreground hover:text-foreground text-xs"
+            <Button
+              variant="ghost"
+              size="sm"
+              className="text-muted-foreground"
+              render={<Link href="https://github.com/hoangndst" target="_blank" />}
             >
               @hoangndst
-            </Link>
+            </Button>
           </div>
           <GithubCalendar username="hoangndst" />
         </section>

@@ -1,7 +1,10 @@
 import SectionContainer from '@/components/SectionContainer'
-import NoteContent from '@/components/NoteContent'
+import { PageBreadcrumbs } from '@/components/PageHeader'
+import NoteContent, { NoteLoadError } from '@/components/NoteContent'
+import { getNotionNoteByPageId } from '@/lib/notion'
 import { genPageMetadata } from 'app/seo'
 import type { Metadata } from 'next'
+import { cache } from 'react'
 import Link from 'next/link'
 import {
   Breadcrumb,
@@ -16,17 +19,32 @@ type PageProps = {
   params: Promise<{ pageId: string }>
 }
 
-export const metadata: Metadata = genPageMetadata({
-  title: 'Note',
+export const revalidate = 60
+
+const loadNote = cache(async (pageId: string) => {
+  try {
+    return { note: await getNotionNoteByPageId(pageId), error: null }
+  } catch (error) {
+    console.error('[notes/detail] fetch failed:', error)
+    return { note: null, error: 'This note could not be loaded. Try again in a moment.' }
+  }
 })
+
+export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
+  const { pageId } = await params
+  const { note } = await loadNote(pageId)
+  return genPageMetadata({ title: note?.title || 'Note' })
+}
 
 export default async function NoteDetailPage({ params }: PageProps) {
   const { pageId } = await params
+  const { note, error } = await loadNote(pageId)
+  const title = note?.title || 'Note'
 
   return (
     <SectionContainer>
       <div className="mx-auto w-full sm:max-w-[768px]">
-        <div className="pb-8 pt-6">
+        <PageBreadcrumbs>
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -38,13 +56,20 @@ export default async function NoteDetailPage({ params }: PageProps) {
               </BreadcrumbItem>
               <BreadcrumbSeparator />
               <BreadcrumbItem>
-                <BreadcrumbPage>Note</BreadcrumbPage>
+                <BreadcrumbPage>{title}</BreadcrumbPage>
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-        </div>
+        </PageBreadcrumbs>
         <div className="py-1">
-          <NoteContent pageId={pageId} kind="note" />
+          {note ? (
+            <NoteContent note={note} kind="note" />
+          ) : (
+            <NoteLoadError
+              message={error || 'This note is unavailable.'}
+              retryHref={`/notes/${pageId}`}
+            />
+          )}
         </div>
       </div>
     </SectionContainer>

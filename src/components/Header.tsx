@@ -19,8 +19,10 @@ import {
   navigationMenuTriggerStyle,
 } from '@/components/ui/navigation-menu'
 import { cn } from '@/lib/utils'
+import NewsBar from '@/components/NewsBar'
+import type { HomepageNewsItem } from '@/lib/news'
 
-const Header = () => {
+const Header = ({ news }: { news: HomepageNewsItem | null }) => {
   const pathname = usePathname()
   const isActivePath = (href: string) =>
     pathname === href || (href !== '/' && pathname.startsWith(`${href}/`))
@@ -118,6 +120,7 @@ const Header = () => {
           <MobileNav />
         </div>
       </div>
+      {news ? <NewsBar item={news} /> : null}
     </header>
   )
 }

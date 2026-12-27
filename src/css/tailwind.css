@@ -47,22 +47,47 @@
     animation-delay: 0s !important;
   }
 }
-@import './typeset.css';
 @import 'tw-animate-css';
 @import 'shadcn/tailwind.css';
+@import './typeset.css';
 
 @custom-variant dark (&:is(.dark *));
 
-.typeset-docs {
+.typeset-docs,
+.typeset-blog {
   --typeset-font-body: var(--font-inter);
   --typeset-font-heading: var(--font-inter);
   --typeset-font-mono: var(--font-geist-mono);
-  --typeset-size: 16px;
+  --typeset-size: 15px;
   --typeset-leading: 1.75;
   --typeset-flow: 1.25em;
+  --radius: 0px;
 }
 
-.typeset-docs :where(p:not([class])) {
+.typeset-docs > :first-child,
+.typeset-blog > :first-child {
+  margin-block-start: 0;
+}
+
+.typeset :where(img, video, pre, kbd, mark, :not(pre) > code) {
+  border-radius: 0;
+}
+
+.typeset [data-slot='code-block'] :where(pre) {
+  margin: 0;
+  background: transparent;
+}
+
+.typeset .katex-display {
+  margin-block-start: var(--typeset-flow);
+  margin-block-end: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding-block: 0.25em;
+}
+
+.typeset .katex-display-wrap {
+  display: block;
 }
 
 html {

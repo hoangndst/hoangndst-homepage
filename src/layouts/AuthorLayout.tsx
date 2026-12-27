@@ -6,6 +6,7 @@ import Spotify from '@/components/Spotify'
 import { getTalksSortedByDate, type AuthorMeta, type TalkMeta } from '@/lib/content'
 import { formatDate } from '@/lib/utils/format-date'
 import NextLink from 'next/link'
+import { PageBreadcrumbs, PageHeader } from '@/components/PageHeader'
 import { Button } from '@/components/ui/button'
 import {
   Breadcrumb,
@@ -62,7 +63,7 @@ export default function AuthorLayout({ children, content }: Props) {
 
   return (
     <>
-      <div className="flex flex-col gap-2 pb-8 pt-6 md:gap-5">
+      <PageBreadcrumbs>
         <Breadcrumb>
           <BreadcrumbList>
             <BreadcrumbItem>
@@ -74,9 +75,15 @@ export default function AuthorLayout({ children, content }: Props) {
             </BreadcrumbItem>
           </BreadcrumbList>
         </Breadcrumb>
-      </div>
+      </PageBreadcrumbs>
 
-      <div className="flex flex-col gap-10 xl:grid xl:grid-cols-[12rem_minmax(0,1fr)] xl:items-start xl:gap-x-12">
+      <PageHeader
+        eyebrow="Profile"
+        title="About"
+        description="Background, work, and the notes behind the projects."
+      />
+
+      <div className="flex flex-col gap-10 pt-8 xl:grid xl:grid-cols-[12rem_minmax(0,1fr)] xl:items-start xl:gap-x-12">
         <div className="flex flex-col items-center gap-4 xl:sticky xl:top-24">
           {avatar && (
             <Image
@@ -88,7 +95,7 @@ export default function AuthorLayout({ children, content }: Props) {
             />
           )}
           <div className="flex flex-col items-center gap-1">
-            <h1 className="font-heading text-xl font-semibold tracking-tight">{name}</h1>
+            <p className="font-heading text-xl font-semibold tracking-tight">{name}</p>
             {occupation && <p className="text-muted-foreground text-sm">{occupation}</p>}
           </div>
           <div className="text-muted-foreground flex gap-2.5">

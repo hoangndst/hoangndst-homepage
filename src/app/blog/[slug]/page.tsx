@@ -1,5 +1,3 @@
-import 'katex/dist/katex.css'
-
 import type { ComponentProps } from 'react'
 import PostSimple from '@/layouts/PostSimple'
 import PostLayout from '@/layouts/PostLayout'

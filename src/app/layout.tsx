@@ -1,4 +1,5 @@
 import '@/css/tailwind.css'
+import 'katex/dist/katex.css'
 import 'remark-github-blockquote-alert/alert.css'
 
 import { Inter, Geist_Mono } from 'next/font/google'
@@ -8,9 +9,12 @@ import { Analytics } from '@vercel/analytics/next'
 import Header from '@/components/Header'
 import Footer from '@/components/Footer'
 import siteMetadata from '@/data/siteMetadata'
+import { getHomepageNews } from '@/lib/news'
 import { ThemeProviders } from './theme-providers'
 import { Metadata } from 'next'
 import { ViewTransition } from 'react'
+
+export const revalidate = 60
 
 const inter = Inter({
   subsets: ['latin'],
@@ -67,9 +71,10 @@ export const metadata: Metadata = {
   },
 }
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const basePath = process.env.BASE_PATH || ''
   const gaId = siteMetadata.analytics?.googleAnalytics?.googleAnalyticsId
+  const news = await getHomepageNews()
 
   return (
     <html
@@ -115,7 +120,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           Skip to content
         </a>
         <ThemeProviders>
-          <Header />
+          <Header news={news} />
           <main id="main-content" tabIndex={-1} className="mb-auto outline-none">
             <ViewTransition default="none" enter="fade-in" exit="fade-out">
               {children}

@@ -1,5 +1,6 @@
 import DocumentsComponent from '@/components/Documents'
 import { genPageMetadata } from 'app/seo'
+import { PageBreadcrumbs, PageHeader } from '@/components/PageHeader'
 import SectionContainer from '@/components/SectionContainer'
 import type { Metadata } from 'next'
 import Link from 'next/link'
@@ -17,8 +18,8 @@ export const metadata: Metadata = genPageMetadata({ title: 'Documents' })
 export default function Documents() {
   return (
     <SectionContainer>
-      <div>
-        <div className="pb-8 pt-6">
+      <div className="mx-auto w-full sm:max-w-[768px]">
+        <PageBreadcrumbs>
           <Breadcrumb>
             <BreadcrumbList>
               <BreadcrumbItem>
@@ -30,18 +31,12 @@ export default function Documents() {
               </BreadcrumbItem>
             </BreadcrumbList>
           </Breadcrumb>
-        </div>
-        <header className="border-border/70 border-b pb-8">
-          <p className="text-muted-foreground mb-3 font-mono text-xs uppercase tracking-[0.18em]">
-            Archive
-          </p>
-          <h1 className="font-heading text-balance text-3xl font-semibold tracking-tight sm:text-4xl">
-            Documents
-          </h1>
-          <p className="text-muted-foreground mt-4 max-w-2xl text-pretty text-base leading-7">
-            Browse and download shared documents.
-          </p>
-        </header>
+        </PageBreadcrumbs>
+        <PageHeader
+          eyebrow="Archive"
+          title="Documents"
+          description="Browse and download shared documents."
+        />
         <div className="py-8">
           <DocumentsComponent />
         </div>

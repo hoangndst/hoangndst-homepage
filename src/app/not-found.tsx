@@ -1,23 +1,61 @@
 import Link from '@/components/Link'
+import { PageBreadcrumbs, PageHeader } from '@/components/PageHeader'
+import SectionContainer from '@/components/SectionContainer'
 import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from '@/components/ui/breadcrumb'
 
 export default function NotFound() {
   return (
-    <div className="flex flex-col items-start justify-start gap-6 md:mt-24 md:flex-row md:items-center md:justify-center">
-      <div className="pb-8 pt-6">
-        <h1 className="text-foreground font-heading md:border-r-border text-6xl font-bold leading-none tracking-tight md:border-r-2 md:px-6 md:text-8xl">
-          404
-        </h1>
+    <SectionContainer>
+      <div className="mx-auto w-full sm:max-w-[768px]">
+        <PageBreadcrumbs>
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink render={<Link href="/" />}>Home</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>Not found</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
+        </PageBreadcrumbs>
+
+        <PageHeader
+          eyebrow="Missing page"
+          title="This page is not here"
+          description="The address may have changed, or the page may never have existed."
+        />
+
+        <Card className="mt-8">
+          <CardContent className="flex flex-col items-start gap-4 py-8">
+            <p className="text-muted-foreground text-pretty text-sm leading-6">
+              Continue from the homepage, or open Blog, Projects, or About.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Button render={<Link href="/" />}>Back to homepage</Button>
+              <Button variant="outline" render={<Link href="/blog" />}>
+                Blog
+              </Button>
+              <Button variant="outline" render={<Link href="/projects" />}>
+                Projects
+              </Button>
+              <Button variant="outline" render={<Link href="/about" />}>
+                About
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       </div>
-      <div className="max-w-md">
-        <p className="mb-4 text-xl font-bold leading-normal md:text-2xl">
-          Sorry we couldn't find this page.
-        </p>
-        <p className="text-muted-foreground mb-8">
-          But don’t worry. You can find plenty of other things on the homepage.
-        </p>
-        <Button render={<Link href="/" />}>Back to homepage</Button>
-      </div>
-    </div>
+    </SectionContainer>
   )
 }

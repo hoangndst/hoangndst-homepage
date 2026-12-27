@@ -11,6 +11,7 @@ import type {
 export type NoteTextSpan = {
   text: string
   href: string | null
+  math?: boolean
   annotations: {
     bold: boolean
     italic: boolean
@@ -75,8 +76,9 @@ export type NotionNotePayload = {
 
 const parseRichText = (richText: RichTextItemResponse[] = []): NoteTextSpan[] =>
   richText.map((item) => ({
-    text: item.plain_text || '',
+    text: item.type === 'equation' ? item.equation.expression || '' : item.plain_text || '',
     href: item.href || null,
+    math: item.type === 'equation',
     annotations: {
       bold: Boolean(item.annotations?.bold),
       italic: Boolean(item.annotations?.italic),

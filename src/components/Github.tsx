@@ -2,6 +2,9 @@
 import { useTheme } from '@/components/ThemeProvider'
 import Link from '@/components/Link'
 import siteMetadata from '@/data/siteMetadata'
+import { Button } from '@/components/ui/button'
+import { Card, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { Skeleton } from '@/components/ui/skeleton'
 import { type FunctionComponent, useCallback, useEffect, useState } from 'react'
 import Calendar, { type Props as ActivityCalendarProps } from 'react-activity-calendar'
 
@@ -45,11 +48,29 @@ const GithubCalendar: FunctionComponent<Props> = ({ username, ...props }) => {
   useEffect(fetchData, [fetchData])
 
   if (error) {
-    return <div className="bg-muted h-[180px] w-full animate-pulse"></div>
+    return (
+      <Card role="alert">
+        <CardHeader>
+          <CardTitle>
+            <h3>GitHub activity could not be loaded</h3>
+          </CardTitle>
+          <CardDescription>
+            Contribution data is unavailable right now. Try again in a moment.
+          </CardDescription>
+          <Button type="button" variant="outline" size="sm" className="w-fit" onClick={fetchData}>
+            Try again
+          </Button>
+        </CardHeader>
+      </Card>
+    )
   }
 
   if (loading || !data) {
-    return <div className="bg-muted h-[180px] w-full animate-pulse"></div>
+    return (
+      <div role="status" aria-label="Loading GitHub activity" className="w-full">
+        <Skeleton className="h-[180px] w-full" />
+      </div>
+    )
   }
 
   return (
