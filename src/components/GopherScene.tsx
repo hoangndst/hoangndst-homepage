@@ -5,36 +5,52 @@ import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls, useGLTF } from '@react-three/drei'
 import {
   ACESFilmicToneMapping,
+  CanvasTexture,
   Group,
   Material,
   Mesh,
   MeshStandardMaterial,
   Object3D,
+  PCFSoftShadowMap,
   PointLight,
+  SRGBColorSpace,
 } from 'three'
 import type { OrbitControls as OrbitControlsImpl } from 'three-stdlib'
 
 const MODEL_URL = '/static/images/gopher-mainframe.glb'
 const CAMERA_FOV = 38
-// Bounds of gopher-mainframe.glb, padded so the full clay scene stays in frame while orbiting.
-const SCENE_CENTER: [number, number, number] = [-0.27, 2.86, 1.02]
-const SCENE_RADIUS = 5.55
-const VIEW_DIRECTION: [number, number, number] = [0, 0.109, 0.994]
-
-const fitDistance = (aspect: number) => {
-  const verticalFov = (CAMERA_FOV * Math.PI) / 180
-  const horizontalFov = 2 * Math.atan(Math.tan(verticalFov / 2) * aspect)
-  const fitFov = Math.min(verticalFov, horizontalFov)
-  return (SCENE_RADIUS / Math.sin(fitFov / 2)) * 1.08
-}
+// Viewer full-scene camera. Pull back on narrow stages so the reels, dome, and gophers stay in frame.
+const FULL_SCENE_POSITION: [number, number, number] = [0, 3.1, 11.4]
+const FULL_SCENE_TARGET: [number, number, number] = [0, 1.85, 0]
+const REFERENCE_ASPECT = 1.45
 
 const cameraPositionFor = (aspect: number): [number, number, number] => {
-  const distance = fitDistance(aspect)
-  return [
-    SCENE_CENTER[0] + VIEW_DIRECTION[0] * distance,
-    SCENE_CENTER[1] + VIEW_DIRECTION[1] * distance,
-    SCENE_CENTER[2] + VIEW_DIRECTION[2] * distance,
-  ]
+  const scale = aspect < REFERENCE_ASPECT ? REFERENCE_ASPECT / Math.max(aspect, 0.4) : 1
+  return [FULL_SCENE_POSITION[0], FULL_SCENE_POSITION[1], FULL_SCENE_POSITION[2] * scale]
+}
+
+const fittedDistanceFor = (aspect: number) => {
+  const [x, y, z] = cameraPositionFor(aspect)
+  return Math.hypot(x - FULL_SCENE_TARGET[0], y - FULL_SCENE_TARGET[1], z - FULL_SCENE_TARGET[2])
+}
+
+const CLOSEST_DISTANCE = 4
+
+const createFloorVignette = () => {
+  const canvas = document.createElement('canvas')
+  canvas.width = 512
+  canvas.height = 512
+  const context = canvas.getContext('2d')
+  if (!context) return null
+  const gradient = context.createRadialGradient(256, 256, 40, 256, 256, 250)
+  gradient.addColorStop(0, 'rgba(222, 228, 214, 0.55)')
+  gradient.addColorStop(0.55, 'rgba(182, 191, 177, 0.25)')
+  gradient.addColorStop(1, 'rgba(148, 158, 144, 0.0)')
+  context.fillStyle = gradient
+  context.fillRect(0, 0, 512, 512)
+  const texture = new CanvasTexture(canvas)
+  texture.colorSpace = SRGBColorSpace
+  return texture
 }
 
 type SceneParts = {
@@ -274,24 +290,82 @@ function MainframeModel({ animate }: { animate: boolean }) {
 function FullSceneCamera() {
   const camera = useThree((state) => state.camera)
   const size = useThree((state) => state.size)
+  const gl = useThree((state) => state.gl)
   const controls = useThree((state) => state.controls) as OrbitControlsImpl | null
+  const fittedDistance = useRef(fittedDistanceFor(1))
 
   useEffect(() => {
     const aspect = size.width / Math.max(size.height, 1)
     const position = cameraPositionFor(aspect)
+    fittedDistance.current = fittedDistanceFor(aspect)
     camera.position.set(...position)
-    camera.lookAt(...SCENE_CENTER)
+    camera.lookAt(...FULL_SCENE_TARGET)
     camera.updateProjectionMatrix()
     if (controls) {
-      controls.target.set(...SCENE_CENTER)
+      controls.target.set(...FULL_SCENE_TARGET)
       controls.update()
     }
   }, [camera, controls, size.height, size.width])
 
+  useEffect(() => {
+    const element = gl.domElement
+
+    const onWheel = (event: WheelEvent) => {
+      if (!controls) return
+      const distance = camera.position.distanceTo(controls.target)
+      const zoomingOut = event.deltaY > 0
+      // At the fitted view, a zoom-out wheel belongs to the page so scrolling stays natural.
+      if (zoomingOut && distance >= fittedDistance.current - 0.08) {
+        event.stopImmediatePropagation()
+      }
+    }
+
+    element.addEventListener('wheel', onWheel, { capture: true, passive: true })
+    return () => element.removeEventListener('wheel', onWheel, { capture: true })
+  }, [camera, controls, gl])
+
   return null
 }
 
-export default function GopherScene() {
+function SceneControls({ autoOrbit }: { autoOrbit: boolean }) {
+  const size = useThree((state) => state.size)
+  const aspect = size.width / Math.max(size.height, 1)
+
+  return (
+    <OrbitControls
+      makeDefault
+      autoRotate={autoOrbit}
+      autoRotateSpeed={1.1}
+      enablePan={false}
+      enableZoom
+      enableDamping
+      dampingFactor={0.06}
+      minDistance={CLOSEST_DISTANCE}
+      maxDistance={fittedDistanceFor(aspect)}
+      maxPolarAngle={Math.PI * 0.495}
+      target={FULL_SCENE_TARGET}
+    />
+  )
+}
+
+function FloorVignette() {
+  const texture = useMemo(() => createFloorVignette(), [])
+
+  useEffect(() => {
+    return () => texture?.dispose()
+  }, [texture])
+
+  if (!texture) return null
+
+  return (
+    <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.005, 0]}>
+      <planeGeometry args={[16, 12]} />
+      <meshBasicMaterial map={texture} transparent depthWrite={false} />
+    </mesh>
+  )
+}
+
+export default function GopherScene({ autoOrbit }: { autoOrbit: boolean }) {
   const [animate, setAnimate] = useState(false)
 
   useEffect(() => {
@@ -305,24 +379,33 @@ export default function GopherScene() {
 
   return (
     <Canvas
-      camera={{ position: cameraPositionFor(1), fov: CAMERA_FOV, near: 0.1, far: 100 }}
-      frameloop={animate ? 'always' : 'demand'}
+      camera={{ position: FULL_SCENE_POSITION, fov: CAMERA_FOV, near: 0.1, far: 100 }}
+      frameloop={animate || autoOrbit ? 'always' : 'demand'}
       shadows
-      dpr={[1, 1.75]}
+      dpr={[1, 2]}
       gl={{ antialias: true, alpha: true }}
       onCreated={({ gl }) => {
         gl.toneMapping = ACESFilmicToneMapping
         gl.toneMappingExposure = 1.06
+        gl.shadowMap.type = PCFSoftShadowMap
       }}
     >
-      <hemisphereLight args={['#fefcf5', '#9aa596', 1.15]} />
+      <hemisphereLight args={['#fefcf5', '#9aa596', 1.15]} position={[0, 14, 0]} />
       <directionalLight
         castShadow
         position={[6.5, 11.5, 8.5]}
         intensity={1.45}
         color="#fff5e4"
-        shadow-mapSize-width={1024}
-        shadow-mapSize-height={1024}
+        shadow-mapSize-width={2048}
+        shadow-mapSize-height={2048}
+        shadow-camera-near={2}
+        shadow-camera-far={28}
+        shadow-camera-left={-7.5}
+        shadow-camera-right={7.5}
+        shadow-camera-top={7.5}
+        shadow-camera-bottom={-4.5}
+        shadow-bias={-0.0005}
+        shadow-radius={3.5}
       />
       <directionalLight position={[-8, 4.5, 5]} intensity={0.55} color="#d9ebf0" />
       <directionalLight position={[0, 6, -8]} intensity={0.65} color="#fff1d6" />
@@ -330,22 +413,12 @@ export default function GopherScene() {
         <planeGeometry args={[36, 36]} />
         <shadowMaterial transparent opacity={0.16} />
       </mesh>
+      <FloorVignette />
       <Suspense fallback={null}>
         <MainframeModel animate={animate} />
       </Suspense>
       <FullSceneCamera />
-      <OrbitControls
-        makeDefault
-        autoRotate={animate}
-        autoRotateSpeed={0.9}
-        enablePan={false}
-        enableDamping
-        dampingFactor={0.06}
-        minDistance={8}
-        maxDistance={32}
-        maxPolarAngle={Math.PI * 0.495}
-        target={SCENE_CENTER}
-      />
+      <SceneControls autoOrbit={autoOrbit} />
     </Canvas>
   )
 }
